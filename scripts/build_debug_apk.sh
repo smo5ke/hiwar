@@ -4,11 +4,14 @@ cd "$(dirname "$0")/.."
 # No distributable APK unless every build/package gate succeeds. Device tests are separate.
 out="$PWD/dist/hiwar-2.1.2"
 rm -rf -- "$out"
-./scripts/check_android_build_env.sh
-export ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
-export ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/28.2.13676358}
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not configured}}"
+# Select the pinned side-by-side NDK before preflight; ignore runner defaults.
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+export ANDROID_NDK="$ANDROID_NDK_HOME"
+bash ./scripts/check_android_build_env.sh
 bt="$ANDROID_HOME/build-tools/35.0.0"
-./scripts/build_ratchet_android.sh
+bash ./scripts/build_ratchet_android.sh
 gradle -p android --no-daemon :app:clean :core:test :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 apk=android/app/build/outputs/apk/debug/app-debug.apk
 test_apk=android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk

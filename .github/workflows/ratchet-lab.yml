@@ -15,7 +15,19 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'platform-tools'
+      - name: Install and select pinned Android NDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not configured}}"
+          ndk="$sdk/ndk/28.2.13676358"
+          sdkmanager --sdk_root="$sdk" --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'platform-tools'
+          test -f "$ndk/source.properties"
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*28\.2\.13676358[[:space:]]*$' "$ndk/source.properties"
+          test -d "$ndk/toolchains/llvm/prebuilt/linux-x86_64"
+          for variable in ANDROID_NDK_HOME ANDROID_NDK_ROOT ANDROID_NDK; do
+            printf '%s=%s\n' "$variable" "$ndk" >> "$GITHUB_ENV"
+          done
+          echo "Selected NDK: $ndk"
       - run: |
           rustup update stable
           rustup override set stable
@@ -24,7 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: ./scripts/build_debug_apk.sh
+      - run: bash ./scripts/build_debug_apk.sh
       - name: Enable KVM for emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -40,7 +52,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           emulator-boot-timeout: 600
-          script: HIWAR_DISPOSABLE_DEVICE=1 ./scripts/test_debug_apk_device.sh emulator
+          script: HIWAR_DISPOSABLE_DEVICE=1 bash ./scripts/test_debug_apk_device.sh emulator
       - name: Upload emulator-tested debug APK (not release)
         uses: actions/upload-artifact@v4
         with:
