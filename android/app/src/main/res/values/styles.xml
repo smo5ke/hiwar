@@ -1,0 +1,1 @@
+<resources><style name="Theme.Hiwar" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:windowActionModeOverlay">true</item><item name="android:windowBackground">#10201E</item><item name="android:windowLightStatusBar">false</item></style></resources>

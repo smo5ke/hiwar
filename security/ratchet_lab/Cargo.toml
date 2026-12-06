@@ -1,0 +1,17 @@
+[package]
+name = "hiwar-ratchet-lab"
+version = "0.2.1"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+
+[lib]
+name = "hiwar_ratchet_lab"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+vodozemac = { version = "=0.11.2", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
+jni = "=0.21.1"

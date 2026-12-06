@@ -1,0 +1,26 @@
+test_additional_library_also_checked (test_apk_build_gate.ApkGate.test_additional_library_also_checked) ... ok
+test_corrupt_zip (test_apk_build_gate.ApkGate.test_corrupt_zip) ... ok
+test_duplicate_entries (test_apk_build_gate.ApkGate.test_duplicate_entries) ... ok
+test_empty_manifest (test_apk_build_gate.ApkGate.test_empty_manifest) ... ok
+test_invalid_segment_length (test_apk_build_gate.ApkGate.test_invalid_segment_length) ... ok
+test_missing_dex (test_apk_build_gate.ApkGate.test_missing_dex) ... ok
+test_missing_load (test_apk_build_gate.ApkGate.test_missing_load) ... ok
+test_missing_native (test_apk_build_gate.ApkGate.test_missing_native) ... ok
+test_missing_sqlcipher (test_apk_build_gate.ApkGate.test_missing_sqlcipher) ... ok
+test_non_power_of_two_alignment (test_apk_build_gate.ApkGate.test_non_power_of_two_alignment) ... ok
+test_noncongruent_address (test_apk_build_gate.ApkGate.test_noncongruent_address) ... ok
+test_truncated_elf (test_apk_build_gate.ApkGate.test_truncated_elf) ... ok
+test_unexpected_abi (test_apk_build_gate.ApkGate.test_unexpected_abi) ... ok
+test_valid_fixture (test_apk_build_gate.ApkGate.test_valid_fixture) ... ok
+test_wrong_alignment (test_apk_build_gate.ApkGate.test_wrong_alignment) ... ok
+test_wrong_architecture (test_apk_build_gate.ApkGate.test_wrong_architecture) ... ok
+test_build_disables_release_and_filters_abis (test_apk_build_gate.BuildWiring.test_build_disables_release_and_filters_abis) ... ok
+test_distinct_hardware_gate (test_apk_build_gate.BuildWiring.test_distinct_hardware_gate) ... ok
+test_emulator_before_upload (test_apk_build_gate.BuildWiring.test_emulator_before_upload) ... ok
+test_no_artifact_before_package_checks (test_apk_build_gate.BuildWiring.test_no_artifact_before_package_checks) ... ok
+test_no_ungated_artifact_from_old_workflow (test_apk_build_gate.BuildWiring.test_no_ungated_artifact_from_old_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.008s
+
+OK

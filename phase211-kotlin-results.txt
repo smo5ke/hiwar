@@ -1,0 +1,15 @@
+PASS initial commit
+PASS restore across controller instances
+PASS locked load prevents provider call
+PASS unavailable provider leaves absent state
+PASS provider failure retains previous state
+PASS conflict preserves committed state
+PASS empty output rejected
+PASS oversized output rejected
+PASS oversized stored input rejected
+PASS empty stored state cannot silently reinitialize
+PASS round limit
+PASS provider must return separate buffer
+PASS temporary arrays zeroed after commit
+PASS temporary arrays zeroed on conflict
+14 orchestration checks passed; no cryptographic provider executed

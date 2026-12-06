@@ -1,0 +1,29 @@
+test_challenge_limit (test_device_identity.DeviceTests.test_challenge_limit) ... ok
+test_cross_owner_approver (test_device_identity.DeviceTests.test_cross_owner_approver) ... ok
+test_duplicate_key (test_device_identity.DeviceTests.test_duplicate_key) ... ok
+test_expiration (test_device_identity.DeviceTests.test_expiration) ... ok
+test_first (test_device_identity.DeviceTests.test_first) ... ok
+test_last_device (test_device_identity.DeviceTests.test_last_device) ... ok
+test_missing_proof (test_device_identity.DeviceTests.test_missing_proof) ... ok
+test_no_auth (test_device_identity.DeviceTests.test_no_auth) ... ok
+test_no_private_key_in_database (test_device_identity.DeviceTests.test_no_private_key_in_database) ... ok
+test_other_account (test_device_identity.DeviceTests.test_other_account) ... ok
+test_other_session (test_device_identity.DeviceTests.test_other_session) ... ok
+test_owner_list (test_device_identity.DeviceTests.test_owner_list) ... ok
+test_persistence (test_device_identity.DeviceTests.test_persistence) ... ok
+test_public_key_validation (test_device_identity.DeviceTests.test_public_key_validation) ... ok
+test_racing_bootstrap (test_device_identity.DeviceTests.test_racing_bootstrap) ... ok
+test_replay (test_device_identity.DeviceTests.test_replay) ... ok
+test_revocation (test_device_identity.DeviceTests.test_revocation) ... ok
+test_revoked_approver_pending (test_device_identity.DeviceTests.test_revoked_approver_pending) ... ok
+test_revoked_session (test_device_identity.DeviceTests.test_revoked_session) ... ok
+test_second_requires_approval (test_device_identity.DeviceTests.test_second_requires_approval) ... ok
+test_signed_action_not_interchangeable (test_device_identity.DeviceTests.test_signed_action_not_interchangeable) ... ok
+test_tampered_transcript (test_device_identity.DeviceTests.test_tampered_transcript) ... ok
+test_wrong_approver (test_device_identity.DeviceTests.test_wrong_approver) ... ok
+test_wrong_key (test_device_identity.DeviceTests.test_wrong_key) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 8.582s
+
+OK

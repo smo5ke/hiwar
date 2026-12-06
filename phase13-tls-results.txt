@@ -1,0 +1,21 @@
+PASS reject invalid origin http://localhost:8443
+PASS reject invalid origin https://localhost:8443/path
+PASS reject invalid origin https://user@localhost
+PASS reject invalid origin https://localhost?x=1
+PASS reject unapproved route
+PASS reject malformed token
+PASS reject untrusted TLS certificate
+7 checks passed
+PASS reject invalid origin http://localhost:8443
+PASS reject invalid origin https://localhost:8443/path
+PASS reject invalid origin https://user@localhost
+PASS reject invalid origin https://localhost?x=1
+PASS reject unapproved route
+PASS reject malformed token
+PASS HTTPS register
+PASS HTTPS account profile
+PASS HTTPS list sessions
+PASS HTTPS logout
+PASS revoked token rejected
+PASS HTTPS login
+12 checks passed

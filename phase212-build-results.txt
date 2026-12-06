@@ -1,0 +1,18 @@
+MISSING command: gradle
+MISSING command: cargo
+MISSING command: rustc
+MISSING command: rustup
+MISSING Android SDK platform 35
+MISSING Build Tools 35.0.0: zipalign
+MISSING Build Tools 35.0.0: apksigner
+MISSING Build Tools 35.0.0: aapt
+MISSING NDK 28.2.13676358
+Expected JDK 17 (set JAVA_HOME/PATH)
+Build preflight: BLOCKED (no APK produced)
+actual build command exit: 1
+
+Network probes: static.rust-lang.org, index.crates.io, services.gradle.org, dl.google.com: curl exit 6 (Could not resolve host).
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-deb13u1-Debian, mixed mode, sharing)
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)

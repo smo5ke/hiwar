@@ -1,0 +1,57 @@
+name: HIWAR verified debug build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  debug-build-and-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'platform-tools'
+      - run: |
+          rustup update stable
+          rustup override set stable
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --locked --version 4.1.2
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: ./scripts/build_debug_apk.sh
+      - name: Enable KVM for emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test packaged APK on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: HIWAR_DISPOSABLE_DEVICE=1 ./scripts/test_debug_apk_device.sh emulator
+      - name: Upload emulator-tested debug APK (not release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: HIWAR-2.1.2-emulator-tested-debug
+          path: dist/hiwar-2.1.2/
+          if-no-files-found: error
+      - name: Diagnostics on failure (no APK)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hiwar-build-diagnostics
+          path: |
+            android/app/build/reports/lint-results-debug.*
+            android/core/build/test-results/test/*.xml
+            dist/hiwar-2.1.2/instrumentation-*.txt
+          if-no-files-found: ignore
