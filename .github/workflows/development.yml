@@ -20,17 +20,7 @@ jobs:
           gradle-version: '8.9'
       - run: gradle -p android :core:test
   rust:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: hiwar_test
-          POSTGRES_PASSWORD: local_ci_only
-          POSTGRES_DB: hiwar_test
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd 'pg_isready -U hiwar_test' --health-interval 5s --health-timeout 5s --health-retries 10
+    runs-on: ubuntu-24.04
     env:
       DATABASE_URL: postgres://hiwar_test:local_ci_only@127.0.0.1:5432/hiwar_test
     defaults:
@@ -38,6 +28,13 @@ jobs:
         working-directory: backend/rust_server
     steps:
       - uses: actions/checkout@v4
+      - name: Start runner PostgreSQL 16 and create CI database
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready -h 127.0.0.1 -p 5432
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE hiwar_test LOGIN PASSWORD 'local_ci_only';"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE hiwar_test OWNER hiwar_test;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT current_user, current_database();"
       - run: rustup update stable
       - run: cargo +stable test
       - run: cargo +stable build
