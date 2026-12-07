@@ -2,7 +2,7 @@
 CREATE TABLE identities(id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created BIGINT NOT NULL);
 CREATE TABLE account_sessions(id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES identities(id), token_hash TEXT UNIQUE NOT NULL, created BIGINT NOT NULL, expires BIGINT NOT NULL, last_seen BIGINT NOT NULL);
 CREATE INDEX account_sessions_owner ON account_sessions(account_id);
-CREATE TABLE auth_limits(bucket TEXT PRIMARY KEY, window BIGINT NOT NULL, used BIGINT NOT NULL);
+CREATE TABLE auth_limits(bucket TEXT PRIMARY KEY, window_start BIGINT NOT NULL, used BIGINT NOT NULL);
 CREATE TABLE crypto_devices(id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES identities(id), public_key BYTEA UNIQUE NOT NULL, created BIGINT NOT NULL, revoked BIGINT);
 CREATE INDEX crypto_devices_owner ON crypto_devices(account_id);
 CREATE TABLE device_challenges(id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES identities(id), session_id TEXT NOT NULL REFERENCES account_sessions(id) ON DELETE CASCADE, purpose TEXT NOT NULL CHECK(purpose IN ('enroll','revoke')), target TEXT NOT NULL, approver TEXT, public_key BYTEA NOT NULL, nonce TEXT NOT NULL, expires BIGINT NOT NULL);

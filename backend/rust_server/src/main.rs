@@ -78,6 +78,32 @@ fn db_stage<T>(name: &'static str, result: Result<T, sqlx::Error>) -> Result<T, 
     }
     result
 }
+// Diagnostics are limited to fixed labels, numeric migration versions and SQLSTATE.
+// Do not print the database error message, detail, query, URL or credentials.
+fn migration_stage(result: Result<(), sqlx::migrate::MigrateError>) -> Result<(), sqlx::migrate::MigrateError> {
+    use sqlx::migrate::MigrateError;
+    fn safe_state(error: &sqlx::Error) -> String {
+        if let sqlx::Error::Database(db) = error {
+            if let Some(code) = db.code() {
+                if code.len() == 5 && code.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit()) {
+                    return code.into_owned();
+                }
+            }
+        }
+        "unavailable".to_owned()
+    }
+    if let Err(error) = &result {
+        match error {
+            MigrateError::ExecuteMigration(cause, version) => eprintln!("HIWAR startup failed: PostgreSQL migrations version={version} SQLSTATE={}", safe_state(cause)),
+            MigrateError::Execute(cause) => eprintln!("HIWAR startup failed: PostgreSQL migrations setup SQLSTATE={}", safe_state(cause)),
+            MigrateError::VersionMismatch(version) => eprintln!("HIWAR startup failed: PostgreSQL migrations checksum_mismatch version={version}"),
+            MigrateError::VersionMissing(version) => eprintln!("HIWAR startup failed: PostgreSQL migrations missing_version={version}"),
+            MigrateError::Dirty(version) => eprintln!("HIWAR startup failed: PostgreSQL migrations dirty_version={version}"),
+            _ => eprintln!("HIWAR startup failed: PostgreSQL migrations other_error"),
+        }
+    }
+    result
+}
 fn read_render_file(name: &'static str) -> Result<String, Box<dyn std::error::Error>> {
     let result = std::fs::read_to_string(format!("/etc/secrets/{name}"));
     if let Err(ref error) = result {
@@ -100,7 +126,7 @@ async fn main() {
 }
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mode = stage("HIWAR_MODE", Mode::parse(&std::env::var("HIWAR_MODE").unwrap_or_else(|_| "local".into())))?;
-    eprintln!("HIWAR startup diagnostics v1: mode={}", mode.label());
+    eprintln!("HIWAR startup diagnostics v2: mode={}", mode.label());
     let bind = stage("HIWAR_BIND", bind_address(&std::env::var("HIWAR_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into()), mode))?;
     let pilot_gate = if mode == Mode::NorthflankPilot {
         Some(pilot_gate::Gate::from_hex(&std::env::var("HIWAR_PILOT_KEY_SHA256")?)?)
@@ -134,7 +160,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             let permitted: bool = db_stage("PostgreSQL schema permission check", sqlx::query_scalar("SELECT has_schema_privilege(current_user, 'public', 'USAGE') AND has_schema_privilege(current_user, 'public', 'CREATE')").fetch_one(&pool).await)?;
             if !permitted { eprintln!("HIWAR startup failed: PostgreSQL public schema USAGE/CREATE missing"); return Err("schema permission missing".into()); }
             eprintln!("HIWAR startup: applying database migrations");
-            stage("PostgreSQL migrations", sqlx::migrate!("./migrations").run(&pool).await)?;
+            migration_stage(sqlx::migrate!("./migrations").run(&pool).await)?;
             eprintln!("HIWAR startup: database migrations complete");
             pool
         }

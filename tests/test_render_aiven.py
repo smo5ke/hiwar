@@ -38,12 +38,27 @@ class RenderAiven(unittest.TestCase):
             if 'ratchet' in p:self.assertLess(s.index('test_northflank_runtime.py --disposable-ci --render'),s.index('Upload emulator-tested debug APK'))
     def test_startup_diagnostics_redacted(self):
         s=(R/'backend/rust_server/src/main.rs').read_text()
-        for marker in ('HIWAR startup diagnostics v1','secret file {name} ({:?})','hiwar-pilot-digest format','PostgreSQL connection','PostgreSQL public schema USAGE/CREATE missing','PostgreSQL migrations','HTTP listener ready'):
+        for marker in ('HIWAR startup diagnostics v2','secret file {name} ({:?})','hiwar-pilot-digest format','PostgreSQL connection','PostgreSQL public schema USAGE/CREATE missing','PostgreSQL migrations','HTTP listener ready'):
             self.assertIn(marker,s)
         self.assertIn('error.kind()',s)
         self.assertNotIn('eprintln!("{error',s)
         self.assertNotIn('eprintln!("{url',s)
         self.assertIn('PgSslMode::VerifyFull',s)
     def test_rate_query_type(self):
-        s=(R/'backend/rust_server/src/backend.rs').read_text();self.assertIn('SELECT COALESCE((SELECT used FROM auth_limits WHERE bucket=$1 AND window=$2),0)::bigint',s)
+        s=(R/'backend/rust_server/src/backend.rs').read_text();self.assertIn('SELECT COALESCE((SELECT used FROM auth_limits WHERE bucket=$1 AND window_start=$2),0)::bigint',s)
+    def test_migration_reserved_identifier_fixed(self):
+        q=(R/'backend/rust_server/migrations/0002_local_backend.sql').read_text()
+        b=(R/'backend/rust_server/src/backend.rs').read_text()
+        self.assertIn('window_start BIGINT NOT NULL',q)
+        self.assertNotRegex(q,r'\bwindow\b')
+        self.assertNotRegex(b,r'\bwindow\b')
+        self.assertIn('INSERT INTO auth_limits(bucket,window_start,used)',b)
+        self.assertIn('WHERE window_start<$1',b)
+    def test_safe_migration_diagnostics(self):
+        s=(R/'backend/rust_server/src/main.rs').read_text()
+        block=s.split('fn migration_stage(',1)[1].split('fn read_render_file(',1)[0]
+        for marker in ['ExecuteMigration','VersionMismatch','SQLSTATE','is_ascii_uppercase','code.len() == 5']:
+            self.assertIn(marker,block)
+        self.assertNotIn('.message()',block)
+        self.assertNotIn('{cause}',block)
 if __name__=='__main__':unittest.main()
