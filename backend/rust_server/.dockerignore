@@ -6,3 +6,7 @@
 !migrations/
 !migrations/**
 !Dockerfile
+!Dockerfile.render
+hiwar-db-url
+hiwar-pilot-digest
+aiven-ca.pem

@@ -1,0 +1,117 @@
+test_blueprint_free (test_render_aiven.RenderAiven.test_blueprint_free) ... ok
+test_client_wake_before_sign (test_render_aiven.RenderAiven.test_client_wake_before_sign) ... ok
+test_exclusive_mode (test_render_aiven.RenderAiven.test_exclusive_mode) ... ok
+test_gate (test_render_aiven.RenderAiven.test_gate) ... ok
+test_invalid_origins (test_render_aiven.RenderAiven.test_invalid_origins) ... ok
+test_origin (test_render_aiven.RenderAiven.test_origin) ... ok
+test_rate_query_type (test_render_aiven.RenderAiven.test_rate_query_type) ... ok
+test_secret_file_policy (test_render_aiven.RenderAiven.test_secret_file_policy) ... ok
+test_tls_ca_and_role (test_render_aiven.RenderAiven.test_tls_ca_and_role) ... ok
+test_workflow_gate (test_render_aiven.RenderAiven.test_workflow_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.013s
+
+OK
+test_android_passes_invite_to_all_paths (test_northflank_pilot.NorthflankPilot.test_android_passes_invite_to_all_paths) ... ok
+test_build_gate (test_northflank_pilot.NorthflankPilot.test_build_gate) ... ok
+test_conflicting_modes (test_northflank_pilot.NorthflankPilot.test_conflicting_modes) ... ok
+test_database_tls_and_role (test_northflank_pilot.NorthflankPilot.test_database_tls_and_role) ... ok
+test_fail_closed_gate (test_northflank_pilot.NorthflankPilot.test_fail_closed_gate) ... ok
+test_free_single_service (test_northflank_pilot.NorthflankPilot.test_free_single_service) ... ok
+test_invalid_provider_origins (test_northflank_pilot.NorthflankPilot.test_invalid_provider_origins) ... ok
+test_provider_origin (test_northflank_pilot.NorthflankPilot.test_provider_origin) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.009s
+
+OK
+test_default_closed (test_internet_pilot.PilotTests.test_default_closed) ... ok
+test_explicit_private (test_internet_pilot.PilotTests.test_explicit_private) ... ok
+test_invalid_flags (test_internet_pilot.PilotTests.test_invalid_flags) ... ok
+test_invalid_origins (test_internet_pilot.PilotTests.test_invalid_origins) ... ok
+test_isolated_stack (test_internet_pilot.PilotTests.test_isolated_stack) ... ok
+test_local_mode (test_internet_pilot.PilotTests.test_local_mode) ... ok
+test_mixed_modes (test_internet_pilot.PilotTests.test_mixed_modes) ... ok
+test_public_stack_unchanged (test_internet_pilot.PilotTests.test_public_stack_unchanged) ... ok
+test_real_env_output (test_internet_pilot.PilotTests.test_real_env_output) ... ok
+test_release_disabled (test_internet_pilot.PilotTests.test_release_disabled) ... ok
+test_route_allowlist (test_internet_pilot.PilotTests.test_route_allowlist) ... ok
+test_secrets_initialization (test_internet_pilot.PilotTests.test_secrets_initialization) ... ok
+test_tls_policy (test_internet_pilot.PilotTests.test_tls_policy) ... ok
+test_workflow_build_gates (test_internet_pilot.PilotTests.test_workflow_build_gates) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.821s
+
+OK
+test_ci_has_runtime_gate (test_staging_foundation.StagingConfig.test_ci_has_runtime_gate) ... ok
+test_database_network_isolation (test_staging_foundation.StagingConfig.test_database_network_isolation) ... ok
+test_db_permissions_declared (test_staging_foundation.StagingConfig.test_db_permissions_declared) ... ok
+test_domain_accept (test_staging_foundation.StagingConfig.test_domain_accept) ... ok
+test_domain_reject (test_staging_foundation.StagingConfig.test_domain_reject) ... ok
+test_edge_only_health (test_staging_foundation.StagingConfig.test_edge_only_health) ... ok
+test_hardened_services (test_staging_foundation.StagingConfig.test_hardened_services) ... ok
+test_initialization_private_default (test_staging_foundation.StagingConfig.test_initialization_private_default) ... ok
+test_invalid_domain_creates_nothing (test_staging_foundation.StagingConfig.test_invalid_domain_creates_nothing) ... ok
+test_no_prod_mode_or_user_routes (test_staging_foundation.StagingConfig.test_no_prod_mode_or_user_routes) ... ok
+test_only_edge_published (test_staging_foundation.StagingConfig.test_only_edge_published) ... ok
+test_public_health_opt_in (test_staging_foundation.StagingConfig.test_public_health_opt_in) ... ok
+test_random_distinct_secrets (test_staging_foundation.StagingConfig.test_random_distinct_secrets) ... ok
+test_ready_dependencies (test_staging_foundation.StagingConfig.test_ready_dependencies) ... ok
+test_refuse_existing_symlink (test_staging_foundation.StagingConfig.test_refuse_existing_symlink) ... ok
+test_refuse_overwrite (test_staging_foundation.StagingConfig.test_refuse_overwrite) ... ok
+test_secret_exclusions (test_staging_foundation.StagingConfig.test_secret_exclusions) ... ok
+test_secret_permissions (test_staging_foundation.StagingConfig.test_secret_permissions) ... ok
+test_secret_scope (test_staging_foundation.StagingConfig.test_secret_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.029s
+
+OK
+test_actions (test_rust_migration_layout.Layout.test_actions) ... ok
+test_ci_checks_real_backend (test_rust_migration_layout.Layout.test_ci_checks_real_backend) ... ok
+test_db_constraints (test_rust_migration_layout.Layout.test_db_constraints) ... ok
+test_dependencies_pinned (test_rust_migration_layout.Layout.test_dependencies_pinned) ... ok
+test_foundation_proxy_unchanged (test_rust_migration_layout.Layout.test_foundation_proxy_unchanged) ... ok
+test_no_private_keys (test_rust_migration_layout.Layout.test_no_private_keys) ... ok
+test_opt_in (test_rust_migration_layout.Layout.test_opt_in) ... ok
+test_query_lock (test_rust_migration_layout.Layout.test_query_lock) ... ok
+test_routes_match_reference (test_rust_migration_layout.Layout.test_routes_match_reference) ... ok
+test_tables (test_rust_migration_layout.Layout.test_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+test_capture_protection_in_new_dialogs (test_ui_consolidation.ConsolidatedUi.test_capture_protection_in_new_dialogs) ... ok
+test_ci_keeps_security_gates (test_ui_consolidation.ConsolidatedUi.test_ci_keeps_security_gates) ... ok
+test_four_tabs_and_account_entry (test_ui_consolidation.ConsolidatedUi.test_four_tabs_and_account_entry) ... ok
+test_keyboard_policy (test_ui_consolidation.ConsolidatedUi.test_keyboard_policy) ... ok
+test_local_edit_and_delete_use_vault_state (test_ui_consolidation.ConsolidatedUi.test_local_edit_and_delete_use_vault_state) ... ok
+test_no_added_permissions_or_release (test_ui_consolidation.ConsolidatedUi.test_no_added_permissions_or_release) ... ok
+test_no_new_network_code_in_demo (test_ui_consolidation.ConsolidatedUi.test_no_new_network_code_in_demo) ... ok
+test_unimplemented_actions_are_explicit (test_ui_consolidation.ConsolidatedUi.test_unimplemented_actions_are_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+PASS Render invite accepted
+PASS missing invite rejected
+PASS short invite rejected
+PASS uppercase invite rejected
+PASS HTTP rejected
+PASS port override rejected
+PASS path rejected
+PASS query rejected
+PASS wrong host rejected
+PASS uppercase host rejected
+PASS nested hostname rejected
+PASS bare domain rejected
+PASS unrelated origin rejected
+PASS wrong endpoint rejected without HTTP
+PASS local warmup is no-op
+15 Render JVM policy checks passed (no hosted HTTP requests)
+PASS Bash syntax
+PASS Python syntax

@@ -1,10 +1,12 @@
 # حوار | HIWAR — Android encrypted messenger
 
-0.3.0 UI Alpha — consolidated Android preview on top of phase 2.1.8; production gates remain pending.
+0.3.3 Render + Aiven pilot — cloud deployment configuration; production gates remain pending.
 
 HIWAR (formerly CIPHER) is an independent Android-first messenger. Private communications are intended to use mandatory end-to-end encryption. No external notifications are allowed. This repository includes architecture, an executed Linux cryptographic laboratory, a local API reference, Android Compose preview source, SQLCipher/Keystore integration source and Rust foundation source. No APK or production-approved cryptographic system is included.
 
 ## Start here
+- [Current Arabic Render + Aiven pilot guide](RENDER-AIVEN-AR.md)
+- [Render + Aiven technical report](docs/RENDER_AIVEN_REPORT.md)
 - [Arabic consolidated build and database guide](START-HERE-AR.md)
 - [UI Alpha report and limitations](docs/UI_ALPHA_REPORT.md)
 - [Phase 2.1.6 staging report](docs/PHASE_2_1_6_REPORT.md)
@@ -84,3 +86,7 @@ See [private test guide in Arabic](PRIVATE-SERVER-AR.md) and [phase report](docs
 
 ## Private internet pilot (0.3.1)
 See [INTERNET-PILOT-AR.md](INTERNET-PILOT-AR.md) for opt-in private Tailscale HTTPS staging and two-phone synthetic-message testing. Not production-ready.
+
+
+## 0.3.2 Northflank sandbox pilot (synthetic data only)
+Use [NORTHFLANK-AR.md](NORTHFLANK-AR.md) for the managed PostgreSQL/TLS deployment and invitation-gated Android preview. No production or release approval; run **HIWAR Northflank pilot verification** before exposing the service. Existing loopback and tailnet modes remain available.

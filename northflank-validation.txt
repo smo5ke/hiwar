@@ -1,0 +1,95 @@
+test_android_passes_invite_to_all_paths (test_northflank_pilot.NorthflankPilot.test_android_passes_invite_to_all_paths) ... ok
+test_build_gate (test_northflank_pilot.NorthflankPilot.test_build_gate) ... ok
+test_conflicting_modes (test_northflank_pilot.NorthflankPilot.test_conflicting_modes) ... ok
+test_database_tls_and_role (test_northflank_pilot.NorthflankPilot.test_database_tls_and_role) ... ok
+test_fail_closed_gate (test_northflank_pilot.NorthflankPilot.test_fail_closed_gate) ... ok
+test_free_single_service (test_northflank_pilot.NorthflankPilot.test_free_single_service) ... ok
+test_invalid_provider_origins (test_northflank_pilot.NorthflankPilot.test_invalid_provider_origins) ... ok
+test_provider_origin (test_northflank_pilot.NorthflankPilot.test_provider_origin) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.009s
+
+OK
+test_default_closed (test_internet_pilot.PilotTests.test_default_closed) ... ok
+test_explicit_private (test_internet_pilot.PilotTests.test_explicit_private) ... ok
+test_invalid_flags (test_internet_pilot.PilotTests.test_invalid_flags) ... ok
+test_invalid_origins (test_internet_pilot.PilotTests.test_invalid_origins) ... ok
+test_isolated_stack (test_internet_pilot.PilotTests.test_isolated_stack) ... ok
+test_local_mode (test_internet_pilot.PilotTests.test_local_mode) ... ok
+test_mixed_modes (test_internet_pilot.PilotTests.test_mixed_modes) ... ok
+test_public_stack_unchanged (test_internet_pilot.PilotTests.test_public_stack_unchanged) ... ok
+test_real_env_output (test_internet_pilot.PilotTests.test_real_env_output) ... ok
+test_release_disabled (test_internet_pilot.PilotTests.test_release_disabled) ... ok
+test_route_allowlist (test_internet_pilot.PilotTests.test_route_allowlist) ... ok
+test_secrets_initialization (test_internet_pilot.PilotTests.test_secrets_initialization) ... ok
+test_tls_policy (test_internet_pilot.PilotTests.test_tls_policy) ... ok
+test_workflow_build_gates (test_internet_pilot.PilotTests.test_workflow_build_gates) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.932s
+
+OK
+test_actions (test_rust_migration_layout.Layout.test_actions) ... ok
+test_ci_checks_real_backend (test_rust_migration_layout.Layout.test_ci_checks_real_backend) ... ok
+test_db_constraints (test_rust_migration_layout.Layout.test_db_constraints) ... ok
+test_dependencies_pinned (test_rust_migration_layout.Layout.test_dependencies_pinned) ... ok
+test_foundation_proxy_unchanged (test_rust_migration_layout.Layout.test_foundation_proxy_unchanged) ... ok
+test_no_private_keys (test_rust_migration_layout.Layout.test_no_private_keys) ... ok
+test_opt_in (test_rust_migration_layout.Layout.test_opt_in) ... ok
+test_query_lock (test_rust_migration_layout.Layout.test_query_lock) ... ok
+test_routes_match_reference (test_rust_migration_layout.Layout.test_routes_match_reference) ... ok
+test_tables (test_rust_migration_layout.Layout.test_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
+test_capture_protection_in_new_dialogs (test_ui_consolidation.ConsolidatedUi.test_capture_protection_in_new_dialogs) ... ok
+test_ci_keeps_security_gates (test_ui_consolidation.ConsolidatedUi.test_ci_keeps_security_gates) ... ok
+test_four_tabs_and_account_entry (test_ui_consolidation.ConsolidatedUi.test_four_tabs_and_account_entry) ... ok
+test_keyboard_policy (test_ui_consolidation.ConsolidatedUi.test_keyboard_policy) ... ok
+test_local_edit_and_delete_use_vault_state (test_ui_consolidation.ConsolidatedUi.test_local_edit_and_delete_use_vault_state) ... ok
+test_no_added_permissions_or_release (test_ui_consolidation.ConsolidatedUi.test_no_added_permissions_or_release) ... ok
+test_no_new_network_code_in_demo (test_ui_consolidation.ConsolidatedUi.test_no_new_network_code_in_demo) ... ok
+test_unimplemented_actions_are_explicit (test_ui_consolidation.ConsolidatedUi.test_unimplemented_actions_are_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+PASS valid Northflank invitation
+PASS missing invitation
+PASS short invitation
+PASS nonhex invitation
+PASS uppercase invitation
+PASS HTTP blocked
+PASS port override blocked
+PASS path blocked
+PASS unrelated host cannot receive invitation
+PASS suffix impersonation blocked
+PASS loopback invitation blocked
+PASS existing loopback works
+PASS existing tailnet works
+PASS invalid endpoint rejected before network
+14 Northflank JVM transport checks passed (no HTTP requests)
+PASS Python command vector
+PASS Python identity vector
+PASS Python prekey vector
+PASS Python envelope vector
+PASS trusted bundle
+PASS reject unknown fingerprint
+PASS reject substituted curve
+PASS signed prekey
+PASS reject altered prekey proof
+PASS signed envelope
+PASS reject wrong recipient
+PASS reject tampered message ID
+PASS reject old transport by default
+PASS reject invalid wire values
+14 checks passed; no native Olm operations performed
+
+Additional checks:
+PASS bash syntax
+PASS Python syntax
+Not executed: Rust / PostgreSQL / Docker / Android / Northflank / PowerShell.

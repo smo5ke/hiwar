@@ -8,11 +8,15 @@ from pathlib import Path
 LABEL = r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
 TAILNET = re.compile(rf'https://{LABEL}\.{LABEL}\.ts\.net', re.ASCII)
 
+NORTHFLANK = re.compile(rf'https://{LABEL}\.code\.run', re.ASCII)
+
+RENDER = re.compile(rf'https://{LABEL}\.onrender\.com', re.ASCII)
+
 def settings(origin: str, local: str) -> dict[str, str]:
     if local not in {'true', 'false'}:
         raise ValueError('Invalid local test flag')
-    if origin and (local == 'true' or not TAILNET.fullmatch(origin)):
-        raise ValueError('Use either local test or a lowercase https://machine.tailnet.ts.net origin, without port, path or credentials')
+    if origin and (local == 'true' or not (TAILNET.fullmatch(origin) or NORTHFLANK.fullmatch(origin) or RENDER.fullmatch(origin))):
+        raise ValueError('Use either local test or a lowercase https://machine.tailnet.ts.net or https://service.code.run or https://service.onrender.com origin, without port, path or credentials')
     return {
         'ORG_GRADLE_PROJECT_hiwarIdentityOrigin': origin or ('https://localhost:8443' if local == 'true' else ''),
         'ORG_GRADLE_PROJECT_hiwarOlmReference': 'true' if origin or local == 'true' else 'false',

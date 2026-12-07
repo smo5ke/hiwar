@@ -11,9 +11,11 @@ val internetPilot = providers.gradleProperty("hiwarInternetPilot").orElse("false
 require(internetPilot in setOf("true", "false"))
 val tailnetLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 val tailnetOrigin = Regex("https://$tailnetLabel\\.$tailnetLabel\\.ts\\.net")
-require(internetPilot == "false" || (olmReference == "true" && identityOrigin.length <= 261 && tailnetOrigin.matches(identityOrigin))) { "Pilot requires explicit HTTPS tailnet host and Olm reference enabled" }
+val northflankOrigin = Regex("https://$tailnetLabel\\.code\\.run")
+val renderOrigin = Regex("https://$tailnetLabel\\.onrender\\.com")
+require(internetPilot == "false" || (olmReference == "true" && identityOrigin.length <= 261 && (tailnetOrigin.matches(identityOrigin) || northflankOrigin.matches(identityOrigin) || renderOrigin.matches(identityOrigin)))) { "Pilot requires explicit HTTPS pilot host and Olm reference enabled" }
 require(olmReference == "false" || identityOrigin == "https://localhost:8443" || internetPilot == "true") { "Olm reference requires loopback HTTPS or explicit private internet pilot" }
-require(internetPilot == "true" || !tailnetOrigin.matches(identityOrigin)) { "Tailnet origin requires explicit pilot mode" }
+require(internetPilot == "true" || (!tailnetOrigin.matches(identityOrigin) && !northflankOrigin.matches(identityOrigin) && !renderOrigin.matches(identityOrigin))) { "Pilot origin requires explicit pilot mode" }
 android {
     namespace = "com.hiwar.app"
     compileSdk = 35
@@ -23,8 +25,8 @@ android {
         targetSdk = 35
         ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 26
-        versionName = "0.3.1-internet-pilot"
+        versionCode = 28
+        versionName = "0.3.3-render-aiven-pilot"
         buildConfigField("String", "IDENTITY_ORIGIN", "\"$identityOrigin\"")
         buildConfigField("boolean", "OLM_REFERENCE_ENABLED", olmReference)
         buildConfigField("boolean", "INTERNET_PILOT_ENABLED", internetPilot)

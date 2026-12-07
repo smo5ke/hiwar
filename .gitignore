@@ -30,3 +30,7 @@ android/app/src/debug/jniLibs/
 # Internet pilot credentials
 /infrastructure/internet-pilot/secrets/
 /infrastructure/internet-pilot/backup/
+# Render runtime secret files (never commit)
+hiwar-db-url
+hiwar-pilot-digest
+aiven-ca.pem

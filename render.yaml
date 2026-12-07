@@ -1,0 +1,19 @@
+# Optional Blueprint. Prefer manual setup in RENDER-AIVEN-AR.md.
+# Does not create a database or paid resource. Secret files must be added manually.
+services:
+  - type: web
+    name: hiwar-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/rust_server/Dockerfile.render
+    dockerContext: ./backend/rust_server
+    healthCheckPath: /ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: HIWAR_MODE
+        value: render-pilot
+      - key: HIWAR_BIND
+        value: '0.0.0.0:8080'
+      - key: PORT
+        value: '8080'

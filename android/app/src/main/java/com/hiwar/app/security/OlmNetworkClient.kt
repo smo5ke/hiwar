@@ -15,10 +15,10 @@ internal class OlmNetworkClient private constructor(
 ) {
     data class View(val fingerprint:String,val peer:String?,val history:List<String>,val pending:Boolean)
     companion object {
-        fun open(origin:String,token:String,session:String,account:String,vault:Vault):OlmNetworkClient {
+        fun open(origin:String,token:String,session:String,account:String,vault:Vault,pilotKey:String?=null):OlmNetworkClient {
             check(NativeRatchetLab.available)
             val generation=vault.olmGeneration()
-            val api=IdentityTransport(origin,true); val signer=DeviceSigningKey(account); val pub=signer.getOrCreate()
+            val api=IdentityTransport(origin,true,pilotKey); val signer=DeviceSigningKey(account); val pub=signer.getOrCreate()
             val r=api.request("GET","/v1/crypto-devices",token);check(r.status==200)
             val rows=JSONObject(r.body).getJSONArray("devices")
             val device=(0 until rows.length()).map{rows.getJSONObject(it)}.single {
@@ -38,6 +38,7 @@ internal class OlmNetworkClient private constructor(
     }
     private fun sign(data:ByteArray)=DeviceIdentity.encode(signer.signOlm(data))
     private fun command(action:String,body:Map<String,Any> = emptyMap()):JSONObject {
+        api.awaitReady()
         val json=Wire.signedRequest(session,device,uid(),System.currentTimeMillis()/1000,action,body,signer::signOlm)
         val r=api.request("POST","/v1/olm-reference/command",token,json)
         check(r.status==200) {"Reference operation refused"};return JSONObject(r.body)

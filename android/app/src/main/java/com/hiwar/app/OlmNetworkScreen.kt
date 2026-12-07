@@ -13,7 +13,7 @@ import com.hiwar.app.security.Vault
 import kotlinx.coroutines.*
 
 /** Explicit, foreground-only developer preview; no production claim. */
-@Composable internal fun OlmNetworkScreen(ar:Boolean,account:String,session:String,token:String,vault:Vault,close:()->Unit) {
+@Composable internal fun OlmNetworkScreen(ar:Boolean,account:String,session:String,token:String,vault:Vault,pilotKey:String?=null,close:()->Unit) {
     fun tr(a:String,e:String)=if(ar)a else e
     var view by remember {mutableStateOf<OlmNetworkClient.View?>(null)}
     var username by remember {mutableStateOf("")}
@@ -28,7 +28,7 @@ import kotlinx.coroutines.*
         busy=true;notice=""
         scope.launch {
             try {
-                view=withContext(Dispatchers.IO){action(OlmNetworkClient.open(BuildConfig.IDENTITY_ORIGIN,token,session,account,vault))}
+                view=withContext(Dispatchers.IO){action(OlmNetworkClient.open(BuildConfig.IDENTITY_ORIGIN,token,session,account,vault,pilotKey))}
                 notice=tr("اكتملت العملية التجريبية.","Reference operation completed.")
             } catch(e:CancellationException){throw e} catch(_:Exception){notice=tr("تعذر إتمام العملية. تحقق من الخادم وهوية الجهاز أو أعد تحميل الحالة؛ لم يُستخدم تشفير بديل.","Operation failed. Check server and device identity or reload state; no fallback encryption was used.")}
             catch(_:LinkageError){notice=tr("المكتبة الأصلية غير متاحة.","Native library unavailable.")}
@@ -47,7 +47,7 @@ import kotlinx.coroutines.*
             if(v.peer==null) {
                 OutlinedTextField(username,{username=it.take(32);found=emptyList()},label={Text(tr("اسم المستخدم","Username"))},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(onClick={val name=username;busy=true;notice="";scope.launch {
-                    try {found=withContext(Dispatchers.IO){OlmNetworkClient.open(BuildConfig.IDENTITY_ORIGIN,token,session,account,vault).lookup(name).map{it.device+"\n"+it.fingerprint()}};notice=tr("نتائج الدليل غير موثوقة حتى المقارنة المستقلة.","Directory results are untrusted until independently compared.")}
+                    try {found=withContext(Dispatchers.IO){OlmNetworkClient.open(BuildConfig.IDENTITY_ORIGIN,token,session,account,vault,pilotKey).lookup(name).map{it.device+"\n"+it.fingerprint()}};notice=tr("نتائج الدليل غير موثوقة حتى المقارنة المستقلة.","Directory results are untrusted until independently compared.")}
                     catch(e:CancellationException){throw e}catch(_:Exception){notice=tr("تعذر البحث.","Lookup failed.")};finally{busy=false}
                 }},enabled=!busy&&username.matches(Regex("[a-z][a-z0-9_]{2,31}"))){Text(tr("بحث","Search"))}
                 found.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

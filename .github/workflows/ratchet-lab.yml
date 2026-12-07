@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       internet_pilot_origin:
-        description: 'Private Tailscale HTTPS origin (empty unless running internet pilot)'
+        description: 'Render onrender.com, Northflank code.run or private Tailscale HTTPS origin (empty unless running internet pilot)'
         type: string
         required: false
         default: ''
@@ -29,6 +29,8 @@ jobs:
           python3 -m pip install PyYAML==6.0.2
           python3 -m unittest discover -s tests -p test_ui_consolidation.py -v
           python3 -m unittest discover -s tests -p test_internet_pilot.py -v
+          python3 -m unittest discover -s tests -p test_northflank_pilot.py -v
+          python3 -m unittest discover -s tests -p test_render_aiven.py -v
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -80,6 +82,22 @@ jobs:
         if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.internet_pilot_origin != '' }}
         run: |
           if [ -f infrastructure/internet-pilot/.env ]; then docker compose -f infrastructure/internet-pilot/compose.yaml down -v --remove-orphans; fi
+      - name: Northflank-mode TLS database and invitation verification
+        if: ${{ github.event_name == 'workflow_dispatch' && endsWith(inputs.internet_pilot_origin, '.code.run') }}
+        env:
+          DATABASE_URL: postgres://hiwar_nf:disposable_ci_only@localhost:5432/hiwar_nf?sslmode=disable
+        run: |
+          bash infrastructure/northflank/ci-postgres-tls.sh
+          cargo test --manifest-path backend/rust_server/Cargo.toml
+          cargo build --manifest-path backend/rust_server/Cargo.toml
+          python scripts/test_northflank_runtime.py --disposable-ci --rust backend/rust_server/target/debug/hiwar-foundation --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Render-mode TLS database and invitation verification
+        if: ${{ github.event_name == 'workflow_dispatch' && endsWith(inputs.internet_pilot_origin, '.onrender.com') }}
+        run: |
+          bash infrastructure/render-aiven/ci-setup.sh
+          cargo test --manifest-path backend/rust_server/Cargo.toml
+          cargo build --manifest-path backend/rust_server/Cargo.toml
+          python scripts/test_northflank_runtime.py --disposable-ci --render --rust backend/rust_server/target/debug/hiwar-foundation --native security/ratchet_lab/target/debug/hiwar_olm_reference
       - name: Enable KVM for emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -99,7 +117,7 @@ jobs:
       - name: Upload emulator-tested debug APK (not release)
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.internet_pilot_origin != '' && github.event_name == 'workflow_dispatch' && 'HIWAR-0.3.1-internet-pilot-debug' || 'HIWAR-0.3.0-ui-alpha-emulator-tested-debug' }}
+          name: ${{ inputs.internet_pilot_origin != '' && github.event_name == 'workflow_dispatch' && 'HIWAR-0.3.3-internet-pilot-debug' || 'HIWAR-0.3.0-ui-alpha-emulator-tested-debug' }}
           path: dist/hiwar-2.1.2/
           if-no-files-found: error
       - name: Diagnostics on failure (no APK)

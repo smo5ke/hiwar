@@ -6,11 +6,31 @@ import java.net.Proxy
 import javax.net.ssl.HttpsURLConnection
 
 /** Account-only HTTPS transport. Default JVM/platform trust and hostname verification. */
-class IdentityTransport(base: String, private val allowOlmReference: Boolean = false) {
+class IdentityTransport(base: String, private val allowOlmReference: Boolean = false, private val pilotKey: String? = null) {
     private val origin = URI(base).also {
         require(it.scheme == "https" && it.host != null && it.userInfo == null &&
             it.rawQuery == null && it.rawFragment == null && it.rawPath.isNullOrEmpty() &&
             (it.port == -1 || it.port in 1..65535)) { "HTTPS origin required" }
+    }
+    private val render = origin.host.endsWith(".onrender.com", ignoreCase = true)
+    init {
+        val hosted = render || origin.host.endsWith(".code.run", ignoreCase = true)
+        val allowedHosted = Regex("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.(?:code\\.run|onrender\\.com)")
+        require(if (hosted) allowedHosted.matches(origin.host) && origin.port == -1 && pilotKey?.matches(Regex("[0-9a-f]{64}")) == true else pilotKey == null) { "Pilot key/origin mismatch" }
+    }
+    /** Wake a sleeping Render instance before constructing a signed command. No secrets sent. */
+    fun awaitReady() {
+        if (!render) return
+        val conn = origin.resolve("/ready").toURL().openConnection(Proxy.NO_PROXY) as HttpsURLConnection
+        try {
+            conn.requestMethod = "GET"
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 15000; conn.readTimeout = 75000
+            conn.useCaches = false
+            conn.setRequestProperty("Accept", "application/json")
+            check(conn.responseCode == 200 && conn.contentType?.substringBefore(';')?.trim()?.equals("application/json", true) == true) { "Server not ready; retry manually" }
+            // No automatic mutation retry; discard the health body.
+        } finally { conn.disconnect() }
     }
     data class Reply(val status: Int, val body: String)
     fun request(method: String, path: String, token: String? = null, json: String? = null): Reply {
@@ -28,10 +48,11 @@ class IdentityTransport(base: String, private val allowOlmReference: Boolean = f
         try {
             conn.requestMethod = method
             conn.instanceFollowRedirects = false
-            conn.connectTimeout = 5000; conn.readTimeout = 5000
+            conn.connectTimeout = if (render) 15000 else 5000; conn.readTimeout = if (render) 75000 else 5000
             conn.useCaches = false
             conn.setRequestProperty("Accept", "application/json")
             conn.setRequestProperty("Cache-Control", "no-store")
+            if (pilotKey != null) conn.setRequestProperty("X-Hiwar-Pilot-Key", pilotKey)
             if (token != null) conn.setRequestProperty("Authorization", "Bearer $token")
             if (bytes != null) {
                 conn.doOutput = true; conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")

@@ -18,7 +18,7 @@ import kotlinx.coroutines.*
 import org.json.JSONObject
 
 /** First-device enrollment and read-only directory preview. Secondary approval API is not exposed here yet. */
-@Composable internal fun DeviceScreen(ar:Boolean,account:String,session:String,token:String,vault:com.hiwar.app.security.Vault,close:()->Unit) {
+@Composable internal fun DeviceScreen(ar:Boolean,account:String,session:String,token:String,vault:com.hiwar.app.security.Vault,pilotKey:String?=null,close:()->Unit) {
     fun tr(a:String,e:String)=if(ar)a else e
     var status by remember { mutableStateOf("") }
     var rows by remember { mutableStateOf(emptyList<String>()) }
@@ -33,7 +33,7 @@ import org.json.JSONObject
         scope.launch {
             try {
                 val result=withContext(Dispatchers.IO) {
-                    val api=IdentityTransport(BuildConfig.IDENTITY_ORIGIN)
+                    val api=IdentityTransport(BuildConfig.IDENTITY_ORIGIN,pilotKey=pilotKey)
                     val signer=DeviceSigningKey(account)
                     fun call(method:String,path:String,body:JSONObject?=null):JSONObject {
                         val r=api.request(method,path,token,body?.toString());check(r.status==200);return JSONObject(r.body)
@@ -71,7 +71,7 @@ import org.json.JSONObject
                 val contact=java.util.UUID.fromString(parts[1]).toString();val device=java.util.UUID.fromString(parts[2]).toString()
                 require(parts[3].matches(Regex("[0-9a-f]{64}")))
                 val der=withContext(Dispatchers.IO) {
-                    val r=IdentityTransport(BuildConfig.IDENTITY_ORIGIN).request("GET","/v1/crypto-directory/$contact",token)
+                    val r=IdentityTransport(BuildConfig.IDENTITY_ORIGIN,pilotKey=pilotKey).request("GET","/v1/crypto-directory/$contact",token)
                     check(r.status==200);val ds=JSONObject(r.body).getJSONArray("devices")
                     (0 until ds.length()).map { ds.getJSONObject(it) }.singleOrNull { it.getString("id")==device && it.getString("account_id")==contact && it.isNull("revoked_at") }?.let { DeviceIdentity.decode(it.getString("public_key")) }
                 }

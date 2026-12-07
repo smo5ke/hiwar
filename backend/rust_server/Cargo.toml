@@ -16,3 +16,4 @@ base64 = "=0.22.1"
 sha2 = "=0.10.9"
 p256 = { version = "=0.13.2", features = ["ecdsa", "pkcs8"] }
 uuid = { version = "=1.16.0", features = ["v4"] }
+subtle = "=2.6.1"
