@@ -1,7 +1,7 @@
 //! Experimental per-device Olm v2 endpoint. No transport or automatic trust decisions.
 use super::{LabResult, MAX_STATE};
 use jni::{objects::{JByteArray, JObject}, sys::jbyteArray, JNIEnv};
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::{panic::{catch_unwind, AssertUnwindSafe}, ptr};
 use vodozemac::{Curve25519PublicKey, olm::{Account, AccountPickle, Session, SessionPickle, SessionConfig, OlmMessage}};
 use zeroize::Zeroizing;
@@ -9,14 +9,56 @@ use zeroize::Zeroizing;
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct State { version: u32, account: AccountPickle, session: Option<SessionPickle> }
-#[derive(Deserialize)]
-#[serde(tag="op", rename_all="snake_case", deny_unknown_fields)]
 enum Request {
     Init,
     Prepare { state: State },
     Mark { state: State },
     Send { state: State, peer: [u8;32], prekey: Option<[u8;32]>, text: Vec<u8> },
     Receive { state: State, peer: [u8;32], kind: usize, ciphertext: Vec<u8> },
+}
+// Read the operation first, then deserialize the original JSON into a typed
+// struct. Internally tagged enums buffer their fields through Serde Content,
+// which loses JSON map-key parsing for numeric KeyId keys in AccountPickle.
+// Do not route private state through Value or loosen the per-operation schema.
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Operation { Init, Prepare, Mark, Send, Receive }
+#[derive(Deserialize)]
+struct OperationProbe { op: Operation }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InitRequest { #[serde(rename = "op")] _op: Operation }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StateRequest { #[serde(rename = "op")] _op: Operation, state: State }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SendRequest {
+    #[serde(rename = "op")] _op: Operation,
+    state: State, peer: [u8;32], prekey: Option<[u8;32]>, text: Vec<u8>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReceiveRequest {
+    #[serde(rename = "op")] _op: Operation,
+    state: State, peer: [u8;32], kind: usize, ciphertext: Vec<u8>,
+}
+fn decode_request<T: DeserializeOwned>(input: &[u8]) -> LabResult<T> {
+    serde_json::from_slice(input).map_err(|_| "request format")
+}
+fn parse_request(input: &[u8]) -> LabResult<Request> {
+    // Require a JSON object; struct deserializers can also accept sequences.
+    if input.iter().copied().find(|b| !b.is_ascii_whitespace()) != Some(b'{') {
+        return Err("request format");
+    }
+    let probe: OperationProbe = decode_request(input)?;
+    match probe.op {
+        Operation::Init => { let _: InitRequest = decode_request(input)?; Ok(Request::Init) },
+        Operation::Prepare => { let r: StateRequest = decode_request(input)?; Ok(Request::Prepare { state: r.state }) },
+        Operation::Mark => { let r: StateRequest = decode_request(input)?; Ok(Request::Mark { state: r.state }) },
+        Operation::Send => { let r: SendRequest = decode_request(input)?; Ok(Request::Send { state: r.state, peer: r.peer, prekey: r.prekey, text: r.text }) },
+        Operation::Receive => { let r: ReceiveRequest = decode_request(input)?; Ok(Request::Receive { state: r.state, peer: r.peer, kind: r.kind, ciphertext: r.ciphertext }) },
+    }
 }
 #[derive(Serialize)]
 struct Output { state: State, curve: [u8;32], prekey: Option<[u8;32]>, kind: Option<usize>, ciphertext: Option<Vec<u8>>, text: Option<Vec<u8>>, has_session: bool }
@@ -71,7 +113,7 @@ fn execute(request: Request) -> LabResult<Output> {
 }
 pub(crate) fn run(input:&[u8])->LabResult<Vec<u8>> {
     if input.is_empty()||input.len()>MAX_STATE {return Err("input bounds")}
-    let request=serde_json::from_slice(input).map_err(|_|"request format")?;
+    let request=parse_request(input)?;
     let mut output=execute(request)?;
     let bytes=serde_json::to_vec(&output).map_err(|_|"output format");
     if let Some(text)=output.text.take(){drop(Zeroizing::new(text));}
@@ -95,7 +137,44 @@ pub extern "system" fn Java_com_hiwar_app_security_NativeOlmEndpoint_nativeCall(
 mod tests {
     use super::*;
     use serde_json::{json,Value};
-    fn call(v:Value)->Value{serde_json::from_slice(&run(&serde_json::to_vec(&v).unwrap()).unwrap()).unwrap()}
+    fn call(v:Value)->Value {
+        let op = v["op"].as_str().unwrap_or("unknown");
+        let bytes = Zeroizing::new(serde_json::to_vec(&v).unwrap());
+        let result = Zeroizing::new(run(&bytes).unwrap_or_else(|err| panic!("endpoint {op}: {err}")));
+        serde_json::from_slice(&result).unwrap()
+    }
+    #[test] fn restores_unpublished_and_published_prekey() {
+        let a = call(json!({"op":"init"}));
+        let prepared = call(json!({"op":"prepare","state":a["state"]}));
+        let key = &prepared["prekey"];
+        assert_eq!(key.as_array().unwrap().len(),32);
+        let again = call(json!({"op":"prepare","state":prepared["state"]}));
+        assert_eq!(&again["prekey"],key);
+        let marked = call(json!({"op":"mark","state":again["state"]}));
+        let restored = call(json!({"op":"prepare","state":marked["state"]}));
+        assert!(restored["prekey"].is_null());
+        assert_eq!(restored["curve"],a["curve"]);
+        let state: State = serde_json::from_slice(&serde_json::to_vec(&restored["state"]).unwrap()).unwrap();
+        let (account, session) = restore(state).unwrap();
+        assert_eq!(account.stored_one_time_key_count(),1);
+        assert!(session.is_none());
+    }
+    #[test] fn rejects_malformed_and_ambiguous_requests() {
+        for invalid in [
+            r#"{"op":"init","unexpected":true}"#,
+            r#"{"op":"init","op":"prepare"}"#,
+            r#"{"op":"unknown"}"#,
+            r#"{"op":"mark"}"#,
+            r#"{"op":"send","state":null}"#,
+            r#"["init"]"#,
+            r#"{"op":"init"} {}"#,
+        ] {
+            assert_eq!(run(invalid.as_bytes()).unwrap_err(),"request format");
+        }
+        let a = call(json!({"op":"init"}));
+        let extra = json!({"op":"mark","state":a["state"],"text":[1]});
+        assert_eq!(run(&serde_json::to_vec(&extra).unwrap()).unwrap_err(),"request format");
+    }
     #[test] fn independent_endpoints_v2_and_replay() {
         let a=call(json!({"op":"init"}));let b=call(json!({"op":"init"}));assert_ne!(a["curve"],b["curve"]);
         let b=call(json!({"op":"prepare","state":b["state"]}));let key=b["prekey"].clone();
@@ -104,7 +183,7 @@ mod tests {
         let received=call(json!({"op":"receive","state":b["state"],"peer":a["curve"],"kind":a["kind"],"ciphertext":a["ciphertext"]}));
         assert_eq!(received["text"],json!("حوار".as_bytes()));
         let replay=json!({"op":"receive","state":received["state"],"peer":a["curve"],"kind":a["kind"],"ciphertext":a["ciphertext"]});
-        assert!(run(&serde_json::to_vec(&replay).unwrap()).is_err());
+        assert!(matches!(run(&serde_json::to_vec(&replay).unwrap()), Err("decrypt")));
         let reply=call(json!({"op":"send","state":received["state"],"peer":a["curve"],"prekey":null,"text":b"reply"}));
         let opened=call(json!({"op":"receive","state":a["state"],"peer":reply["curve"],"kind":reply["kind"],"ciphertext":reply["ciphertext"]}));
         assert_eq!(opened["text"],json!(b"reply"));
