@@ -1,16 +1,18 @@
 mod backend;
+mod pilot_gate;
+use std::str::FromStr;
 use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Json, Router};
 use serde::Serialize;
 use sqlx::{postgres::{PgConnectOptions, PgPoolOptions, PgSslMode}, PgPool};
 use std::{net::{IpAddr, SocketAddr}, time::Duration};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Mode { Local, Staging, PrivateTest }
+enum Mode { Local, Staging, PrivateTest, NorthflankPilot, RenderPilot }
 impl Mode {
     fn parse(raw: &str) -> Result<Self, &'static str> {
-        match raw { "local" => Ok(Self::Local), "staging-foundation" => Ok(Self::Staging), "private-test" => Ok(Self::PrivateTest), _ => Err("unsupported deployment mode") }
+        match raw { "local" => Ok(Self::Local), "staging-foundation" => Ok(Self::Staging), "private-test" => Ok(Self::PrivateTest), "northflank-pilot" => Ok(Self::NorthflankPilot), "render-pilot" => Ok(Self::RenderPilot), _ => Err("unsupported deployment mode") }
     }
-    fn label(self) -> &'static str { match self { Self::Local => "rust-foundation", Self::Staging => "rust-staging-foundation", Self::PrivateTest => "rust-private-test" } }
+    fn label(self) -> &'static str { match self { Self::Local => "rust-foundation", Self::Staging => "rust-staging-foundation", Self::PrivateTest => "rust-private-test", Self::NorthflankPilot => "rust-northflank-pilot", Self::RenderPilot => "rust-render-pilot" } }
 }
 #[derive(Clone)]
 struct AppState { pool: PgPool, mode: Mode }
@@ -43,7 +45,7 @@ fn bind_address(raw: &str, mode: Mode) -> Result<SocketAddr, &'static str> {
     if addr.port() == 0 { return Err("invalid port"); }
     let permitted = match mode {
         Mode::Local => addr.ip() == IpAddr::from([127, 0, 0, 1]),
-        Mode::Staging | Mode::PrivateTest => addr == SocketAddr::from(([0, 0, 0, 0], 8080)),
+        Mode::Staging | Mode::PrivateTest | Mode::NorthflankPilot | Mode::RenderPilot => addr == SocketAddr::from(([0, 0, 0, 0], 8080)),
     };
     if !permitted { return Err("bind not permitted in this mode"); }
     Ok(addr)
@@ -51,18 +53,100 @@ fn bind_address(raw: &str, mode: Mode) -> Result<SocketAddr, &'static str> {
 fn valid_secret(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
+// Log only constant stage names and coarse error categories, never source errors or secret values.
+fn stage<T, E>(name: &'static str, result: Result<T, E>) -> Result<T, E> {
+    if result.is_err() { eprintln!("HIWAR startup failed: {name}"); }
+    result
+}
+fn db_stage<T>(name: &'static str, result: Result<T, sqlx::Error>) -> Result<T, sqlx::Error> {
+    if let Err(ref error) = result {
+        let category = match error {
+            sqlx::Error::Database(db) => match db.code().as_deref() {
+                Some("28P01" | "28000") => "authentication_failed",
+                Some("3D000") => "database_not_found",
+                Some("42501") => "permission_denied",
+                Some("53300") => "connection_limit",
+                Some("57P03") => "database_starting",
+                _ => "database_error",
+            },
+            sqlx::Error::Tls(_) => "tls_verification_failed",
+            sqlx::Error::PoolTimedOut => "connection_timeout",
+            sqlx::Error::Io(_) => "network_or_io_error",
+            _ => "other_database_error",
+        };
+        eprintln!("HIWAR startup failed: {name} ({category})");
+    }
+    result
+}
+fn read_render_file(name: &'static str) -> Result<String, Box<dyn std::error::Error>> {
+    let result = std::fs::read_to_string(format!("/etc/secrets/{name}"));
+    if let Err(ref error) = result {
+        eprintln!("HIWAR startup failed: secret file {name} ({:?})", error.kind());
+    }
+    Ok(result?)
+}
+fn render_secret(name: &'static str) -> Result<String, Box<dyn std::error::Error>> {
+    let value = read_render_file(name)?;
+    let value = value.trim_end_matches(['\r', '\n']);
+    if value.is_empty() || value.len() > 8192 || value.chars().any(char::is_control) {
+        eprintln!("HIWAR startup failed: secret file {name} has invalid format");
+        return Err("invalid Render secret file".into());
+    }
+    Ok(value.to_owned())
+}
 #[tokio::main]
 async fn main() {
     if run().await.is_err() { eprintln!("HIWAR foundation startup or runtime failed; verify local configuration and database."); std::process::exit(1); }
 }
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mode = Mode::parse(&std::env::var("HIWAR_MODE").unwrap_or_else(|_| "local".into()))?;
-    let bind = bind_address(&std::env::var("HIWAR_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into()), mode)?;
-    let options = PgPoolOptions::new().max_connections(5).acquire_timeout(Duration::from_secs(5));
+    let mode = stage("HIWAR_MODE", Mode::parse(&std::env::var("HIWAR_MODE").unwrap_or_else(|_| "local".into())))?;
+    eprintln!("HIWAR startup diagnostics v1: mode={}", mode.label());
+    let bind = stage("HIWAR_BIND", bind_address(&std::env::var("HIWAR_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into()), mode))?;
+    let pilot_gate = if mode == Mode::NorthflankPilot {
+        Some(pilot_gate::Gate::from_hex(&std::env::var("HIWAR_PILOT_KEY_SHA256")?)?)
+    } else if mode == Mode::RenderPilot {
+        Some(stage("hiwar-pilot-digest format (64 lowercase hex characters)", pilot_gate::Gate::from_hex(&render_secret("hiwar-pilot-digest")?))?)
+    } else { None };
+    let options = PgPoolOptions::new().max_connections(if pilot_gate.is_some() { 3 } else { 5 }).acquire_timeout(Duration::from_secs(5));
     let pool = match mode {
         Mode::Local => {
             let url = std::env::var("DATABASE_URL")?;
             let pool = options.connect(&url).await?;
+            sqlx::migrate!("./migrations").run(&pool).await?;
+            pool
+        }
+        Mode::RenderPilot => {
+            // Render secret files are mounted at runtime; never accept env overrides.
+            let url = render_secret("hiwar-db-url")?;
+            let ca = read_render_file("aiven-ca.pem")?;
+            if !ca.contains("-----BEGIN CERTIFICATE-----") || !ca.contains("-----END CERTIFICATE-----") {
+                eprintln!("HIWAR startup failed: aiven-ca.pem format");
+                return Err("invalid CA certificate".into());
+            }
+            let connect = stage("hiwar-db-url format", PgConnectOptions::from_str(&url))?
+                .ssl_mode(PgSslMode::VerifyFull)
+                .ssl_root_cert("/etc/secrets/aiven-ca.pem");
+            eprintln!("HIWAR startup: connecting to PostgreSQL with verified TLS");
+            let pool = db_stage("PostgreSQL connection", options.connect_with(connect).await)?;
+            eprintln!("HIWAR startup: PostgreSQL connected");
+            let privileged: bool = db_stage("PostgreSQL role check", sqlx::query_scalar("SELECT rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls FROM pg_roles WHERE rolname = current_user").fetch_one(&pool).await)?;
+            if privileged { eprintln!("HIWAR startup failed: PostgreSQL role has elevated privileges"); return Err("pilot database role is privileged".into()); }
+            let permitted: bool = db_stage("PostgreSQL schema permission check", sqlx::query_scalar("SELECT has_schema_privilege(current_user, 'public', 'USAGE') AND has_schema_privilege(current_user, 'public', 'CREATE')").fetch_one(&pool).await)?;
+            if !permitted { eprintln!("HIWAR startup failed: PostgreSQL public schema USAGE/CREATE missing"); return Err("schema permission missing".into()); }
+            eprintln!("HIWAR startup: applying database migrations");
+            stage("PostgreSQL migrations", sqlx::migrate!("./migrations").run(&pool).await)?;
+            eprintln!("HIWAR startup: database migrations complete");
+            pool
+        }
+        Mode::NorthflankPilot => {
+            // Fresh, dedicated database, non-admin owner only; no plaintext or TLS downgrade.
+            let url = std::env::var("DATABASE_URL")?;
+            let connect = PgConnectOptions::from_str(&url)?
+                .ssl_mode(PgSslMode::VerifyFull)
+                .ssl_root_cert("/etc/ssl/certs/ca-certificates.crt");
+            let pool = options.connect_with(connect).await?;
+            let privileged: bool = sqlx::query_scalar("SELECT rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls FROM pg_roles WHERE rolname = current_user").fetch_one(&pool).await?;
+            if privileged { return Err("pilot database role is privileged".into()); }
             sqlx::migrate!("./migrations").run(&pool).await?;
             pool
         }
@@ -81,7 +165,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let local_backend = match std::env::var("HIWAR_LOCAL_BACKEND").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
         Ok("1") if mode == Mode::Local => true,
-        _ => return Err("local backend requires local mode".into()),
+        _ => { eprintln!("HIWAR startup failed: HIWAR_LOCAL_BACKEND is incompatible with deployment mode"); return Err("local backend requires local mode".into()); },
     };
     let private_backend = mode == Mode::PrivateTest;
     if private_backend {
@@ -94,8 +178,15 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut app = Router::new().route("/health", get(health)).route("/ready", get(ready)).with_state(AppState { pool: pool.clone(), mode });
     if local_backend { app = app.merge(backend::router(pool.clone())?); }
     if private_backend { app = app.merge(backend::router(pool.clone())?); }
-    let listener = tokio::net::TcpListener::bind(bind).await?;
-    axum::serve(listener, app).with_graceful_shutdown(shutdown()).await?;
+    if let Some(gate) = pilot_gate {
+        // Gate runs BEFORE credential parsing or Argon2 work. Health endpoints reveal no account data.
+        let gated = stage("pilot backend initialization", backend::router_with_slots(pool.clone(), 1))?
+            .layer(axum::middleware::from_fn_with_state(gate, pilot_gate::authorize));
+        app = app.merge(gated);
+    }
+    let listener = stage("HTTP listener bind", tokio::net::TcpListener::bind(bind).await)?;
+    eprintln!("HIWAR startup: HTTP listener ready");
+    stage("HTTP server runtime", axum::serve(listener, app).with_graceful_shutdown(shutdown()).await)?;
     Ok(())
 }
 #[cfg(test)]
@@ -118,6 +209,12 @@ mod tests {
         assert!(bind_address("0.0.0.0:8080", Mode::PrivateTest).is_ok());
         assert!(bind_address("0.0.0.0:8081", Mode::PrivateTest).is_err());
         assert!(!report(Mode::PrivateTest, "ok").messaging_enabled);
+    }
+    #[test] fn render_mode_policy() {
+        assert_eq!(Mode::parse("render-pilot"), Ok(Mode::RenderPilot));
+        assert!(bind_address("0.0.0.0:8080", Mode::RenderPilot).is_ok());
+        assert!(bind_address("0.0.0.0:10000", Mode::RenderPilot).is_err());
+        assert_eq!(report(Mode::RenderPilot, "ok").mode, "rust-render-pilot");
     }
     #[test] fn secret_policy() {
         assert!(valid_secret(&"a1".repeat(32)));
