@@ -1,0 +1,77 @@
+name: hiwar-staging
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: hiwar_admin
+      POSTGRES_DB: hiwar
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    secrets: [db_admin_password, db_runtime_password]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ../../backend/rust_server/migrations/0001_foundation.sql:/docker-entrypoint-initdb.d/01-foundation.sql:ro
+      - ./02-runtime-role.sh:/docker-entrypoint-initdb.d/02-runtime-role.sh:ro
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, hiwar_admin, -d, hiwar]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build:
+      context: ../../backend/rust_server
+    environment:
+      HIWAR_MODE: staging-foundation
+      HIWAR_BIND: 0.0.0.0:8080
+    secrets: [db_runtime_password]
+    networks: [data, upstream]
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --max-time, '3', 'http://127.0.0.1:8080/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    stop_grace_period: 20s
+  edge:
+    image: caddy:2-alpine
+    environment:
+      HIWAR_DOMAIN: ${HIWAR_DOMAIN:?run setup.py first}
+    ports:
+      - '${HIWAR_EDGE_BIND:-127.0.0.1}:80:80'
+      - '${HIWAR_EDGE_BIND:-127.0.0.1}:443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls_data:/data
+      - tls_config:/config
+    networks: [edge, upstream]
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+networks:
+  edge: {}
+  upstream:
+    internal: true
+  data:
+    internal: true
+volumes:
+  database: {}
+  tls_data: {}
+  tls_config: {}
+secrets:
+  db_admin_password:
+    file: ./secrets/db_admin_password
+  db_runtime_password:
+    file: ./secrets/db_runtime_password

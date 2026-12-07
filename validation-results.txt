@@ -1,0 +1,13 @@
+test_decisions (test_architecture.ArchitectureDocuments.test_decisions) ... ok
+test_internal_readme_links (test_architecture.ArchitectureDocuments.test_internal_readme_links) ... ok
+test_mermaid_source_blocks (test_architecture.ArchitectureDocuments.test_mermaid_source_blocks) ... ok
+test_no_notification_contract (test_architecture.ArchitectureDocuments.test_no_notification_contract) ... ok
+test_no_private_key_files (test_architecture.ArchitectureDocuments.test_no_private_key_files) ... ok
+test_required_documents (test_architecture.ArchitectureDocuments.test_required_documents) ... ok
+test_risk_register (test_architecture.ArchitectureDocuments.test_risk_register) ... ok
+test_security_gate_not_claimed (test_architecture.ArchitectureDocuments.test_security_gate_not_claimed) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK

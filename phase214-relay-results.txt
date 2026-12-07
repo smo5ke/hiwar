@@ -1,0 +1,19 @@
+test_claim_exclusive (test_olm_reference.RelayTests.test_claim_exclusive) ... ok
+test_claim_once_and_retry (test_olm_reference.RelayTests.test_claim_once_and_retry) ... ok
+test_command_replay (test_olm_reference.RelayTests.test_command_replay) ... ok
+test_disabled (test_olm_reference.RelayTests.test_disabled) ... ok
+test_expiry (test_olm_reference.RelayTests.test_expiry) ... ok
+test_identity_replacement (test_olm_reference.RelayTests.test_identity_replacement) ... ok
+test_lookup_and_verify (test_olm_reference.RelayTests.test_lookup_and_verify) ... ok
+test_queue_and_ack (test_olm_reference.RelayTests.test_queue_and_ack) ... ok
+test_reject_bad_prekey (test_olm_reference.RelayTests.test_reject_bad_prekey) ... ok
+test_reject_modified_signature (test_olm_reference.RelayTests.test_reject_modified_signature) ... ok
+test_reject_wrong_provider_and_kind (test_olm_reference.RelayTests.test_reject_wrong_provider_and_kind) ... ok
+test_restart (test_olm_reference.RelayTests.test_restart) ... ok
+test_retry_and_conflict (test_olm_reference.RelayTests.test_retry_and_conflict) ... ok
+test_revocation (test_olm_reference.RelayTests.test_revocation) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.430s
+
+OK

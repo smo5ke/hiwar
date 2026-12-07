@@ -1,0 +1,58 @@
+name: HIWAR private server integration
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  private-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configuration tests
+        run: |
+          python -m pip install -r backend/identity_api/requirements.txt PyYAML==6.0.2
+          python -m unittest discover -s tests -p test_private_stack.py -v
+      - name: Build and test native components
+        run: |
+          cargo test --manifest-path backend/rust_server/Cargo.toml
+          cargo test --manifest-path security/ratchet_lab/Cargo.toml
+          cargo build --manifest-path security/ratchet_lab/Cargo.toml --bin hiwar_olm_reference
+      - name: Start isolated stack
+        working-directory: infrastructure/private-test
+        run: |
+          python setup.py
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Verified HTTPS and native Olm exchange
+        run: |
+          ca="$RUNNER_TEMP/hiwar-private-ca.crt"
+          for i in $(seq 1 60); do
+            if docker compose -f infrastructure/private-test/compose.yaml exec -T edge cat /data/caddy/pki/authorities/local/root.crt > "$ca" 2>/dev/null && [ -s "$ca" ]; then break; fi
+            sleep 2
+          done
+          test -s "$ca"
+          python scripts/test_private_stack.py --ca "$ca" --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Encrypted backup and isolated restore rehearsal
+        shell: bash
+        run: |
+          umask 077
+          openssl rand -hex 32 > "$RUNNER_TEMP/hiwar-backup-pass"
+          bash infrastructure/private-test/backup.sh "$RUNNER_TEMP/hiwar-backup-pass" "$RUNNER_TEMP/hiwar-backup.gpg"
+          db=$(bash infrastructure/private-test/restore-rehearsal.sh "$RUNNER_TEMP/hiwar-backup-pass" "$RUNNER_TEMP/hiwar-backup.gpg")
+          [[ "$db" =~ ^hiwar_restore_[a-f0-9]{16}$ ]]
+          cd infrastructure/private-test
+          original=$(docker compose exec -T db psql -U hiwar_admin -d hiwar -Atc 'SELECT count(*) FROM identities')
+          restored=$(docker compose exec -T db psql -U hiwar_admin -d "$db" -Atc 'SELECT count(*) FROM identities')
+          test "$original" = "$restored"
+          test "$restored" -ge 5
+          test "$(docker compose exec -T db psql -U hiwar_admin -d "$db" -Atc 'SELECT count(*) FROM account_sessions')" = 0
+          test "$(docker compose exec -T db psql -U hiwar_admin -d postgres -Atc "SELECT has_database_privilege('hiwar_runtime','$db','CONNECT')")" = f
+      - name: Cleanup disposable runner only
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/hiwar-backup-pass" "$RUNNER_TEMP/hiwar-backup.gpg" "$RUNNER_TEMP/hiwar-private-ca.crt"
+          cd infrastructure/private-test
+          if [ -f .env ]; then docker compose down -v --remove-orphans; fi

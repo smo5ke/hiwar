@@ -1,0 +1,13 @@
+test_commit_before_send_and_ack (test_phase214b_layout.NetworkIntegrationLayout.test_commit_before_send_and_ack) ... ok
+test_encrypted_vault_scope (test_phase214b_layout.NetworkIntegrationLayout.test_encrypted_vault_scope) ... ok
+test_instrumentation_gate (test_phase214b_layout.NetworkIntegrationLayout.test_instrumentation_gate) ... ok
+test_jni_link (test_phase214b_layout.NetworkIntegrationLayout.test_jni_link) ... ok
+test_keyboard_and_no_notification (test_phase214b_layout.NetworkIntegrationLayout.test_keyboard_and_no_notification) ... ok
+test_native_provider_and_v2 (test_phase214b_layout.NetworkIntegrationLayout.test_native_provider_and_v2) ... ok
+test_opt_in_and_loopback_tls (test_phase214b_layout.NetworkIntegrationLayout.test_opt_in_and_loopback_tls) ... ok
+test_verified_peer_and_outbox (test_phase214b_layout.NetworkIntegrationLayout.test_verified_peer_and_outbox) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK

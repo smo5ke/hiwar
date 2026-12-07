@@ -1,0 +1,33 @@
+{
+    admin off
+    auto_https disable_redirects
+}
+http://{$HIWAR_DOMAIN} {
+    redir https://{$HIWAR_DOMAIN}{uri} 308
+}
+{$HIWAR_DOMAIN} {
+    tls {
+        protocols tls1.3
+    }
+    header {
+        Strict-Transport-Security "max-age=86400"
+        X-Content-Type-Options nosniff
+        Cache-Control "no-store"
+        -Server
+    }
+    @health {
+        path /health
+        method GET
+    }
+    handle @health {
+        reverse_proxy api:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 5s
+            }
+        }
+    }
+    handle {
+        respond "Not available in staging" 404
+    }
+}

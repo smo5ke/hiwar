@@ -1,0 +1,30 @@
+test_bidirectional_binary (test_messaging_lab.MessagingTests.test_bidirectional_binary) ... ok
+test_ciphertext_only (test_messaging_lab.MessagingTests.test_ciphertext_only) ... ok
+test_cross_account_device (test_messaging_lab.MessagingTests.test_cross_account_device) ... ok
+test_disabled_by_default (test_messaging_lab.MessagingTests.test_disabled_by_default) ... ok
+test_expiry (test_messaging_lab.MessagingTests.test_expiry) ... ok
+test_header_tamper (test_messaging_lab.MessagingTests.test_header_tamper) ... ok
+test_isolation (test_messaging_lab.MessagingTests.test_isolation) ... ok
+test_key_rotation_rejected (test_messaging_lab.MessagingTests.test_key_rotation_rejected) ... ok
+test_key_substitution (test_messaging_lab.MessagingTests.test_key_substitution) ... ok
+test_maximum (test_messaging_lab.MessagingTests.test_maximum) ... ok
+test_no_fallback_and_bounds (test_messaging_lab.MessagingTests.test_no_fallback_and_bounds) ... ok
+test_no_unverified_recipient (test_messaging_lab.MessagingTests.test_no_unverified_recipient) ... ok
+test_out_of_order (test_messaging_lab.MessagingTests.test_out_of_order) ... ok
+test_randomized (test_messaging_lab.MessagingTests.test_randomized) ... ok
+test_replay_persistent (test_messaging_lab.MessagingTests.test_replay_persistent) ... ok
+test_restart_queue (test_messaging_lab.MessagingTests.test_restart_queue) ... ok
+test_retry_conflict (test_messaging_lab.MessagingTests.test_retry_conflict) ... ok
+test_revoked_device (test_messaging_lab.MessagingTests.test_revoked_device) ... ok
+test_roundtrip_and_ack (test_messaging_lab.MessagingTests.test_roundtrip_and_ack) ... ok
+test_session_revocation (test_messaging_lab.MessagingTests.test_session_revocation) ... ok
+test_signed_command_replay_and_mutation (test_messaging_lab.MessagingTests.test_signed_command_replay_and_mutation) ... ok
+test_stale (test_messaging_lab.MessagingTests.test_stale) ... ok
+test_stolen_token_no_signer (test_messaging_lab.MessagingTests.test_stolen_token_no_signer) ... ok
+test_tamper (test_messaging_lab.MessagingTests.test_tamper) ... ok
+test_wrong_private_key (test_messaging_lab.MessagingTests.test_wrong_private_key) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 14.776s
+
+OK

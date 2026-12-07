@@ -1,0 +1,60 @@
+name: Development build gates
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  android-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p android :core:test
+  rust:
+    runs-on: ubuntu-24.04
+    env:
+      DATABASE_URL: postgres://hiwar_test:local_ci_only@127.0.0.1:5432/hiwar_test
+    defaults:
+      run:
+        working-directory: backend/rust_server
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start runner PostgreSQL 16 and create CI database
+        run: |
+          sudo systemctl start postgresql.service
+          pg_isready -h 127.0.0.1 -p 5432
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE hiwar_test LOGIN PASSWORD 'local_ci_only';"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE hiwar_test OWNER hiwar_test;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT current_user, current_database();"
+      - run: rustup update stable
+      - run: cargo +stable test
+      - run: cargo +stable build
+      - run: |
+          ./target/debug/hiwar-foundation &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8080/ready; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/health | grep 'rust-foundation'
+          curl -fsS http://127.0.0.1:8080/ready | grep '"status":"ok"'
+  identity-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/identity_api/requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_identity_api.py' -v
+      - run: python -m unittest discover -s tests -p 'test_device_identity.py' -v

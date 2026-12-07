@@ -1,0 +1,31 @@
+test_absolute (test_identity_api.IdentityTests.test_absolute) ... ok
+test_body_limit (test_identity_api.IdentityTests.test_body_limit) ... ok
+test_cross_account (test_identity_api.IdentityTests.test_cross_account) ... ok
+test_duplicate (test_identity_api.IdentityTests.test_duplicate) ... ok
+test_exact_password (test_identity_api.IdentityTests.test_exact_password) ... ok
+test_extra_phone (test_identity_api.IdentityTests.test_extra_phone) ... ok
+test_generic_failure (test_identity_api.IdentityTests.test_generic_failure) ... ok
+test_hashes (test_identity_api.IdentityTests.test_hashes) ... ok
+test_idle (test_identity_api.IdentityTests.test_idle) ... /usr/lib/python3.13/typing.py:1427: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f08722ea4d0>
+  self.__args__ = tuple(... if a is _TypingEllipsis else
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_legacy_boundary (test_identity_api.IdentityTests.test_legacy_boundary) ... ok
+test_list_owner (test_identity_api.IdentityTests.test_list_owner) ... ok
+test_logout (test_identity_api.IdentityTests.test_logout) ... ok
+test_logout_all (test_identity_api.IdentityTests.test_logout_all) ... ok
+test_new_session (test_identity_api.IdentityTests.test_new_session) ... ok
+test_no_cache (test_identity_api.IdentityTests.test_no_cache) ... ok
+test_no_message_route (test_identity_api.IdentityTests.test_no_message_route) ... ok
+test_no_token (test_identity_api.IdentityTests.test_no_token) ... ok
+test_openapi (test_identity_api.IdentityTests.test_openapi) ... ok
+test_rate_restart (test_identity_api.IdentityTests.test_rate_restart) ... ok
+test_register (test_identity_api.IdentityTests.test_register) ... ok
+test_revoke (test_identity_api.IdentityTests.test_revoke) ... ok
+test_session_restart (test_identity_api.IdentityTests.test_session_restart) ... ok
+test_validation (test_identity_api.IdentityTests.test_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 13.248s
+
+OK

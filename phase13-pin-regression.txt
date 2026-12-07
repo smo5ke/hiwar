@@ -1,0 +1,21 @@
+PASS PIN format 8-12 digits
+PASS reject short and long PIN
+PASS reject non-ASCII PIN
+PASS reject repeated PIN
+PASS reject ascending and descending PIN
+PASS random 256-bit key
+PASS envelope round trip
+PASS versioned envelope size
+PASS wrong PIN rejected
+PASS randomized envelopes
+PASS tampered salt rejected
+PASS tampered nonce rejected
+PASS tampered ciphertext rejected
+PASS tampered tag rejected
+PASS tampered version rejected
+PASS truncated rejected
+PASS extended rejected
+PASS invalid key length rejected
+PASS attempt budget 0 through 9
+PASS exhausted and invalid budget rejected
+PASS 20 checks

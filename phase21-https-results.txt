@@ -1,0 +1,5 @@
+PASS untrusted TLS rejected
+PASS two accounts, device enrollment, signed encryption-key publication, out-of-band fingerprint verification
+PASS Arabic message delivered and acknowledged over live HTTPS
+PASS reverse direction
+PASS inspected relay database contains neither fixture plaintext nor raw private keys

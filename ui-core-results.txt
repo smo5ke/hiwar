@@ -1,0 +1,38 @@
+android/core/src/main/kotlin/com/hiwar/core/HealthTransport.kt:11:20: warning: 'constructor URL(String!)' is deprecated. Deprecated in Java
+        val conn = URL("$base/health").openConnection(java.net.Proxy.NO_PROXY) as HttpURLConnection
+                   ^
+PASS default Arabic dark welcome
+PASS open profile
+PASS profile cannot be skipped
+PASS blank profile rejected
+PASS oversized profile rejected
+PASS control characters rejected
+PASS profile name trimmed
+PASS unknown chat rejected
+PASS known chat opens
+PASS Arabic local message
+PASS message only inside thread
+PASS empty message rejected
+PASS oversized message rejected
+PASS chat isolation
+PASS monotonic local ids
+PASS per-chat memory cap
+PASS Arabic search
+PASS English search
+PASS empty search
+PASS no matching search
+PASS settings navigation
+PASS logout clears sample data
+PASS local edit trims text and preserves identity
+PASS blank edit rejected
+PASS oversized edit rejected
+PASS missing edit rejected
+PASS edit outside thread rejected
+PASS cross chat edit rejected
+PASS cross chat delete rejected
+PASS local delete preserves monotonic sequence
+PASS missing delete rejected
+PASS delete outside thread rejected
+PASS incoming edit and delete rejected
+PASS remote hosts blocked
+PASS 34 checks

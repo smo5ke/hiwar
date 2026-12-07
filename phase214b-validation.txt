@@ -1,0 +1,11 @@
+HIWAR 2.1.4B — locally executed checks
+Python relay: 14/14 OK
+Kotlin wire and signature: 14/14 OK (no native Olm)
+HTTPS opaque-envelope transfer: 4/4 OK (no native Olm)
+New static integration checks: 8/8 OK
+Fixture APK build gates: 21/21 OK
+Previous ratchet layout: 7/7 OK
+Total: 68 checks. Do not interpret as native/Android approval.
+Workflow YAML: 3 parsed; Bash and Python syntax checks passed.
+Local test TLS leaf verified by OpenSSL against generated CA and localhost hostname.
+Missing tools: cargo, rustc, gradle, sdkmanager, adb. Native tests and Android compilation not run. No APK produced.

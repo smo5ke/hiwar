@@ -1,0 +1,77 @@
+test_capture_protection_in_new_dialogs (test_ui_consolidation.ConsolidatedUi.test_capture_protection_in_new_dialogs) ... ok
+test_ci_keeps_security_gates (test_ui_consolidation.ConsolidatedUi.test_ci_keeps_security_gates) ... ok
+test_four_tabs_and_account_entry (test_ui_consolidation.ConsolidatedUi.test_four_tabs_and_account_entry) ... ok
+test_keyboard_policy (test_ui_consolidation.ConsolidatedUi.test_keyboard_policy) ... ok
+test_local_edit_and_delete_use_vault_state (test_ui_consolidation.ConsolidatedUi.test_local_edit_and_delete_use_vault_state) ... ok
+test_no_added_permissions_or_release (test_ui_consolidation.ConsolidatedUi.test_no_added_permissions_or_release) ... ok
+test_no_new_network_code_in_demo (test_ui_consolidation.ConsolidatedUi.test_no_new_network_code_in_demo) ... ok
+test_unimplemented_actions_are_explicit (test_ui_consolidation.ConsolidatedUi.test_unimplemented_actions_are_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+test_attempt_commit_before_unwrap (test_phase12_layout.Phase12Layout.test_attempt_commit_before_unwrap) ... ok
+test_backup_exclusions (test_phase12_layout.Phase12Layout.test_backup_exclusions) ... ok
+test_cipher_binding (test_phase12_layout.Phase12Layout.test_cipher_binding) ... ok
+test_device_instrumentation_present (test_phase12_layout.Phase12Layout.test_device_instrumentation_present) ... ok
+test_encrypted_db_dependency (test_phase12_layout.Phase12Layout.test_encrypted_db_dependency) ... ok
+test_keystore_policy (test_phase12_layout.Phase12Layout.test_keystore_policy) ... ok
+test_lifecycle_lock (test_phase12_layout.Phase12Layout.test_lifecycle_lock) ... ok
+test_no_auto_recreate (test_phase12_layout.Phase12Layout.test_no_auto_recreate) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+test_commit_before_send_and_ack (test_phase214b_layout.NetworkIntegrationLayout.test_commit_before_send_and_ack) ... ok
+test_encrypted_vault_scope (test_phase214b_layout.NetworkIntegrationLayout.test_encrypted_vault_scope) ... ok
+test_instrumentation_gate (test_phase214b_layout.NetworkIntegrationLayout.test_instrumentation_gate) ... ok
+test_jni_link (test_phase214b_layout.NetworkIntegrationLayout.test_jni_link) ... ok
+test_keyboard_and_no_notification (test_phase214b_layout.NetworkIntegrationLayout.test_keyboard_and_no_notification) ... ok
+test_native_provider_and_v2 (test_phase214b_layout.NetworkIntegrationLayout.test_native_provider_and_v2) ... ok
+test_opt_in_and_loopback_tls (test_phase214b_layout.NetworkIntegrationLayout.test_opt_in_and_loopback_tls) ... ok
+test_verified_peer_and_outbox (test_phase214b_layout.NetworkIntegrationLayout.test_verified_peer_and_outbox) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK
+test_build_debug_only (test_ratchet_layout.RatchetLayout.test_build_debug_only) ... ok
+test_jni_symbol (test_ratchet_layout.RatchetLayout.test_jni_symbol) ... ok
+test_lab_not_chat (test_ratchet_layout.RatchetLayout.test_lab_not_chat) ... ok
+test_no_fallback (test_ratchet_layout.RatchetLayout.test_no_fallback) ... ok
+test_pinned_provider (test_ratchet_layout.RatchetLayout.test_pinned_provider) ... ok
+test_release_and_notifications_unchanged (test_ratchet_layout.RatchetLayout.test_release_and_notifications_unchanged) ... ok
+test_vault_storage_transaction (test_ratchet_layout.RatchetLayout.test_vault_storage_transaction) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+test_additional_library_also_checked (test_apk_build_gate.ApkGate.test_additional_library_also_checked) ... ok
+test_corrupt_zip (test_apk_build_gate.ApkGate.test_corrupt_zip) ... ok
+test_duplicate_entries (test_apk_build_gate.ApkGate.test_duplicate_entries) ... ok
+test_empty_manifest (test_apk_build_gate.ApkGate.test_empty_manifest) ... ok
+test_invalid_segment_length (test_apk_build_gate.ApkGate.test_invalid_segment_length) ... ok
+test_missing_dex (test_apk_build_gate.ApkGate.test_missing_dex) ... ok
+test_missing_load (test_apk_build_gate.ApkGate.test_missing_load) ... ok
+test_missing_native (test_apk_build_gate.ApkGate.test_missing_native) ... ok
+test_missing_sqlcipher (test_apk_build_gate.ApkGate.test_missing_sqlcipher) ... ok
+test_non_power_of_two_alignment (test_apk_build_gate.ApkGate.test_non_power_of_two_alignment) ... ok
+test_noncongruent_address (test_apk_build_gate.ApkGate.test_noncongruent_address) ... ok
+test_truncated_elf (test_apk_build_gate.ApkGate.test_truncated_elf) ... ok
+test_unexpected_abi (test_apk_build_gate.ApkGate.test_unexpected_abi) ... ok
+test_valid_fixture (test_apk_build_gate.ApkGate.test_valid_fixture) ... ok
+test_wrong_alignment (test_apk_build_gate.ApkGate.test_wrong_alignment) ... ok
+test_wrong_architecture (test_apk_build_gate.ApkGate.test_wrong_architecture) ... ok
+test_build_disables_release_and_filters_abis (test_apk_build_gate.BuildWiring.test_build_disables_release_and_filters_abis) ... ok
+test_distinct_hardware_gate (test_apk_build_gate.BuildWiring.test_distinct_hardware_gate) ... ok
+test_emulator_before_upload (test_apk_build_gate.BuildWiring.test_emulator_before_upload) ... ok
+test_no_artifact_before_package_checks (test_apk_build_gate.BuildWiring.test_no_artifact_before_package_checks) ... ok
+test_no_ungated_artifact_from_old_workflow (test_apk_build_gate.BuildWiring.test_no_ungated_artifact_from_old_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.011s
+
+OK

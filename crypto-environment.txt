@@ -1,0 +1,5 @@
+Linux x86_64
+cc (Debian 14.2.0-19) 14.2.0
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+3.5.7
+Python 3.13.5

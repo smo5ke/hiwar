@@ -1,0 +1,34 @@
+Runtime: OpenSSL 3.5.5 27 Jan 2026
+PASS distinct identities
+PASS ciphertext length
+PASS relay fixture has no literal message
+PASS wrong recipient rejected
+PASS wrong pinned sender rejected
+PASS modified ciphertext rejected
+PASS modified tag rejected
+PASS modified encapsulation rejected
+PASS modified authenticated ID rejected
+PASS unknown version rejected
+PASS modified recipient rejected
+PASS truncated ciphertext rejected
+PASS undersized packet rejected
+PASS oversized packet rejected
+PASS insufficient output capacity rejected
+PASS forged sender rejected even with matching authenticated header
+PASS auth failures do not poison replay state
+PASS Arabic and English roundtrip after failures
+PASS same packet replay rejected
+PASS same plaintext gets distinct encapsulation and ciphertext
+PASS second message decrypts
+PASS out-of-order independent lab envelopes
+PASS reverse direction
+PASS empty message rejected by lab policy
+PASS empty ciphertext payload rejected
+PASS maximum binary payload
+PASS oversized plaintext rejected
+PASS 100 random binary roundtrips
+PASS full replay cache fails closed
+PASS known limitation: replay after state reset is accepted
+PASS ML-KEM-768 separate encapsulation roundtrip
+PASS ML-KEM-768 modified ciphertext yields different secret
+RESULT 32/32 assertions passed; 0 failures

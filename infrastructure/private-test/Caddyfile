@@ -1,0 +1,32 @@
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+}
+https://localhost:8443 {
+    tls internal {
+        protocols tls1.3
+    }
+    header {
+        Cache-Control "no-store"
+        X-Content-Type-Options nosniff
+        -Server
+    }
+    @api {
+        path /health /v1/auth/register /v1/auth/login /v1/auth/me /v1/auth/sessions /v1/auth/sessions/* /v1/auth/logout /v1/auth/logout-all /v1/crypto-devices /v1/crypto-devices/enroll-challenge /v1/crypto-devices/revoke-challenge /v1/crypto-devices/complete /v1/crypto-directory/* /v1/olm-reference/command
+    }
+    handle @api {
+        request_body {
+            max_size 32KB
+        }
+        reverse_proxy api:8080 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 20s
+            }
+        }
+    }
+    handle {
+        respond "Not available in private test" 404
+    }
+}

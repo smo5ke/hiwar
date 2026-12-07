@@ -1,0 +1,131 @@
+test_default_closed (test_internet_pilot.PilotTests.test_default_closed) ... ok
+test_explicit_private (test_internet_pilot.PilotTests.test_explicit_private) ... ok
+test_invalid_flags (test_internet_pilot.PilotTests.test_invalid_flags) ... ok
+test_invalid_origins (test_internet_pilot.PilotTests.test_invalid_origins) ... ok
+test_isolated_stack (test_internet_pilot.PilotTests.test_isolated_stack) ... ok
+test_local_mode (test_internet_pilot.PilotTests.test_local_mode) ... ok
+test_mixed_modes (test_internet_pilot.PilotTests.test_mixed_modes) ... ok
+test_public_stack_unchanged (test_internet_pilot.PilotTests.test_public_stack_unchanged) ... ok
+test_real_env_output (test_internet_pilot.PilotTests.test_real_env_output) ... ok
+test_release_disabled (test_internet_pilot.PilotTests.test_release_disabled) ... ok
+test_route_allowlist (test_internet_pilot.PilotTests.test_route_allowlist) ... ok
+test_secrets_initialization (test_internet_pilot.PilotTests.test_secrets_initialization) ... ok
+test_tls_policy (test_internet_pilot.PilotTests.test_tls_policy) ... ok
+test_workflow_build_gates (test_internet_pilot.PilotTests.test_workflow_build_gates) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 2.167s
+
+OK
+test_capture_protection_in_new_dialogs (test_ui_consolidation.ConsolidatedUi.test_capture_protection_in_new_dialogs) ... ok
+test_ci_keeps_security_gates (test_ui_consolidation.ConsolidatedUi.test_ci_keeps_security_gates) ... ok
+test_four_tabs_and_account_entry (test_ui_consolidation.ConsolidatedUi.test_four_tabs_and_account_entry) ... ok
+test_keyboard_policy (test_ui_consolidation.ConsolidatedUi.test_keyboard_policy) ... ok
+test_local_edit_and_delete_use_vault_state (test_ui_consolidation.ConsolidatedUi.test_local_edit_and_delete_use_vault_state) ... ok
+test_no_added_permissions_or_release (test_ui_consolidation.ConsolidatedUi.test_no_added_permissions_or_release) ... ok
+test_no_new_network_code_in_demo (test_ui_consolidation.ConsolidatedUi.test_no_new_network_code_in_demo) ... ok
+test_unimplemented_actions_are_explicit (test_ui_consolidation.ConsolidatedUi.test_unimplemented_actions_are_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
+test_additional_library_also_checked (test_apk_build_gate.ApkGate.test_additional_library_also_checked) ... ok
+test_corrupt_zip (test_apk_build_gate.ApkGate.test_corrupt_zip) ... ok
+test_duplicate_entries (test_apk_build_gate.ApkGate.test_duplicate_entries) ... ok
+test_empty_manifest (test_apk_build_gate.ApkGate.test_empty_manifest) ... ok
+test_invalid_segment_length (test_apk_build_gate.ApkGate.test_invalid_segment_length) ... ok
+test_missing_dex (test_apk_build_gate.ApkGate.test_missing_dex) ... ok
+test_missing_load (test_apk_build_gate.ApkGate.test_missing_load) ... ok
+test_missing_native (test_apk_build_gate.ApkGate.test_missing_native) ... ok
+test_missing_sqlcipher (test_apk_build_gate.ApkGate.test_missing_sqlcipher) ... ok
+test_non_power_of_two_alignment (test_apk_build_gate.ApkGate.test_non_power_of_two_alignment) ... ok
+test_noncongruent_address (test_apk_build_gate.ApkGate.test_noncongruent_address) ... ok
+test_truncated_elf (test_apk_build_gate.ApkGate.test_truncated_elf) ... ok
+test_unexpected_abi (test_apk_build_gate.ApkGate.test_unexpected_abi) ... ok
+test_valid_fixture (test_apk_build_gate.ApkGate.test_valid_fixture) ... ok
+test_wrong_alignment (test_apk_build_gate.ApkGate.test_wrong_alignment) ... ok
+test_wrong_architecture (test_apk_build_gate.ApkGate.test_wrong_architecture) ... ok
+test_build_disables_release_and_filters_abis (test_apk_build_gate.BuildWiring.test_build_disables_release_and_filters_abis) ... ok
+test_distinct_hardware_gate (test_apk_build_gate.BuildWiring.test_distinct_hardware_gate) ... ok
+test_emulator_before_upload (test_apk_build_gate.BuildWiring.test_emulator_before_upload) ... ok
+test_no_artifact_before_package_checks (test_apk_build_gate.BuildWiring.test_no_artifact_before_package_checks) ... ok
+test_no_ungated_artifact_from_old_workflow (test_apk_build_gate.BuildWiring.test_no_ungated_artifact_from_old_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.016s
+
+OK
+test_commit_before_send_and_ack (test_phase214b_layout.NetworkIntegrationLayout.test_commit_before_send_and_ack) ... ok
+test_encrypted_vault_scope (test_phase214b_layout.NetworkIntegrationLayout.test_encrypted_vault_scope) ... ok
+test_instrumentation_gate (test_phase214b_layout.NetworkIntegrationLayout.test_instrumentation_gate) ... ok
+test_jni_link (test_phase214b_layout.NetworkIntegrationLayout.test_jni_link) ... ok
+test_keyboard_and_no_notification (test_phase214b_layout.NetworkIntegrationLayout.test_keyboard_and_no_notification) ... ok
+test_native_provider_and_v2 (test_phase214b_layout.NetworkIntegrationLayout.test_native_provider_and_v2) ... ok
+test_opt_in_and_loopback_tls (test_phase214b_layout.NetworkIntegrationLayout.test_opt_in_and_loopback_tls) ... ok
+test_verified_peer_and_outbox (test_phase214b_layout.NetworkIntegrationLayout.test_verified_peer_and_outbox) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+OK
+test_ci_has_runtime_gate (test_staging_foundation.StagingConfig.test_ci_has_runtime_gate) ... ok
+test_database_network_isolation (test_staging_foundation.StagingConfig.test_database_network_isolation) ... ok
+test_db_permissions_declared (test_staging_foundation.StagingConfig.test_db_permissions_declared) ... ok
+test_domain_accept (test_staging_foundation.StagingConfig.test_domain_accept) ... ok
+test_domain_reject (test_staging_foundation.StagingConfig.test_domain_reject) ... ok
+test_edge_only_health (test_staging_foundation.StagingConfig.test_edge_only_health) ... ok
+test_hardened_services (test_staging_foundation.StagingConfig.test_hardened_services) ... ok
+test_initialization_private_default (test_staging_foundation.StagingConfig.test_initialization_private_default) ... ok
+test_invalid_domain_creates_nothing (test_staging_foundation.StagingConfig.test_invalid_domain_creates_nothing) ... ok
+test_no_prod_mode_or_user_routes (test_staging_foundation.StagingConfig.test_no_prod_mode_or_user_routes) ... ok
+test_only_edge_published (test_staging_foundation.StagingConfig.test_only_edge_published) ... ok
+test_public_health_opt_in (test_staging_foundation.StagingConfig.test_public_health_opt_in) ... ok
+test_random_distinct_secrets (test_staging_foundation.StagingConfig.test_random_distinct_secrets) ... ok
+test_ready_dependencies (test_staging_foundation.StagingConfig.test_ready_dependencies) ... ok
+test_refuse_existing_symlink (test_staging_foundation.StagingConfig.test_refuse_existing_symlink) ... ok
+test_refuse_overwrite (test_staging_foundation.StagingConfig.test_refuse_overwrite) ... ok
+test_secret_exclusions (test_staging_foundation.StagingConfig.test_secret_exclusions) ... ok
+test_secret_permissions (test_staging_foundation.StagingConfig.test_secret_permissions) ... ok
+test_secret_scope (test_staging_foundation.StagingConfig.test_secret_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.039s
+
+OK
+test_actions (test_rust_migration_layout.Layout.test_actions) ... ok
+test_ci_checks_real_backend (test_rust_migration_layout.Layout.test_ci_checks_real_backend) ... ok
+test_db_constraints (test_rust_migration_layout.Layout.test_db_constraints) ... ok
+test_dependencies_pinned (test_rust_migration_layout.Layout.test_dependencies_pinned) ... ok
+test_foundation_proxy_unchanged (test_rust_migration_layout.Layout.test_foundation_proxy_unchanged) ... ok
+test_no_private_keys (test_rust_migration_layout.Layout.test_no_private_keys) ... ok
+test_opt_in (test_rust_migration_layout.Layout.test_opt_in) ... ok
+test_query_lock (test_rust_migration_layout.Layout.test_query_lock) ... ok
+test_routes_match_reference (test_rust_migration_layout.Layout.test_routes_match_reference) ... ok
+test_tables (test_rust_migration_layout.Layout.test_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.012s
+
+OK
+test_ci (test_private_stack.PrivateStack.test_ci) ... ok
+test_initialize (test_private_stack.PrivateStack.test_initialize) ... ok
+test_internal_networks (test_private_stack.PrivateStack.test_internal_networks) ... ok
+test_loopback_only (test_private_stack.PrivateStack.test_loopback_only) ... ok
+test_migrations (test_private_stack.PrivateStack.test_migrations) ... ok
+test_mode (test_private_stack.PrivateStack.test_mode) ... ok
+test_public_stage_unchanged (test_private_stack.PrivateStack.test_public_stage_unchanged) ... ok
+test_real_gpg_backup (test_private_stack.PrivateStack.test_real_gpg_backup) ... ok
+test_restore_isolation (test_private_stack.PrivateStack.test_restore_isolation) ... ok
+test_routes (test_private_stack.PrivateStack.test_routes) ... ok
+test_secrets (test_private_stack.PrivateStack.test_secrets) ... ok
+test_separate_stack (test_private_stack.PrivateStack.test_separate_stack) ... ok
+test_tls (test_private_stack.PrivateStack.test_tls) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.798s
+
+OK
+
+PASS: two YAML documents parsed; four Python files compiled.
+Runtime Docker/Rust/Android/Tailscale: NOT RUN; tooling unavailable.

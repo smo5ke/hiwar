@@ -1,0 +1,32 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+**/target/
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.db
+*.sqlite
+__pycache__/
+*.pyc
+android/app/src/debug/jniLibs/
+/dist/
+
+# Staging credentials and operational output (never commit)
+/infrastructure/staging/secrets/
+/infrastructure/staging/backup/
+
+# Private synthetic-data stack
+/infrastructure/private-test/secrets/
+/infrastructure/private-test/backup/
+*.gpg
+*.cer
+
+# Internet pilot credentials
+/infrastructure/internet-pilot/secrets/
+/infrastructure/internet-pilot/backup/

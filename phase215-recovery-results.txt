@@ -1,0 +1,10 @@
+Local TLS certificates created; install test-ca.cer only on disposable test phones. Remove after testing.
+PASS 1: signed prekey and durable claim
+PASS 2: lost claim response recovered after restart
+PASS 3: queued for offline recipient, sender inbox isolated
+PASS 4: lost send response recovered with one queue entry
+PASS 5: unacknowledged message redelivered unchanged
+PASS 6: lost ACK recovered after restart without requeue
+PASS 7: fresh login and bidirectional delivery after restart
+PASS 8: acknowledged envelopes removed from active database rows
+MODE: opaque synthetic transport only; NO Olm encryption tested

@@ -1,0 +1,13 @@
+PASS 01 registration, signed enrollment and public identity publication
+PASS 02 authentication and unauthorized access
+PASS 03 username uniqueness and session isolation
+PASS 04 directory and signed public bundle
+PASS 05 one-time prekey and idempotent claim
+PASS 06 simultaneous claim exclusivity
+PASS 07 signature, wrong account and replay rejection
+PASS 08 idempotent send, message conflict and inbox isolation
+PASS 09 delivery, persistent queue, idempotent ACK and status
+PASS 10 additional device approval and challenge consumption
+PASS 11 signed revocation and revoked device rejection
+PASS 12 session revocation
+REFERENCE ONLY: Rust and PostgreSQL not exercised

@@ -1,0 +1,4 @@
+PASS untrusted TLS certificate rejected
+PASS two independent account and device registrations over HTTPS
+PASS signed one-time key publication and claim
+PASS bidirectional opaque signed envelope delivery and acknowledgement

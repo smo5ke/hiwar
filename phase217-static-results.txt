@@ -1,0 +1,39 @@
+test_ci_has_runtime_gate (test_staging_foundation.StagingConfig.test_ci_has_runtime_gate) ... ok
+test_database_network_isolation (test_staging_foundation.StagingConfig.test_database_network_isolation) ... ok
+test_db_permissions_declared (test_staging_foundation.StagingConfig.test_db_permissions_declared) ... ok
+test_domain_accept (test_staging_foundation.StagingConfig.test_domain_accept) ... ok
+test_domain_reject (test_staging_foundation.StagingConfig.test_domain_reject) ... ok
+test_edge_only_health (test_staging_foundation.StagingConfig.test_edge_only_health) ... ok
+test_hardened_services (test_staging_foundation.StagingConfig.test_hardened_services) ... ok
+test_initialization_private_default (test_staging_foundation.StagingConfig.test_initialization_private_default) ... ok
+test_invalid_domain_creates_nothing (test_staging_foundation.StagingConfig.test_invalid_domain_creates_nothing) ... ok
+test_no_prod_mode_or_user_routes (test_staging_foundation.StagingConfig.test_no_prod_mode_or_user_routes) ... ok
+test_only_edge_published (test_staging_foundation.StagingConfig.test_only_edge_published) ... ok
+test_public_health_opt_in (test_staging_foundation.StagingConfig.test_public_health_opt_in) ... ok
+test_random_distinct_secrets (test_staging_foundation.StagingConfig.test_random_distinct_secrets) ... ok
+test_ready_dependencies (test_staging_foundation.StagingConfig.test_ready_dependencies) ... ok
+test_refuse_existing_symlink (test_staging_foundation.StagingConfig.test_refuse_existing_symlink) ... ok
+test_refuse_overwrite (test_staging_foundation.StagingConfig.test_refuse_overwrite) ... ok
+test_secret_exclusions (test_staging_foundation.StagingConfig.test_secret_exclusions) ... ok
+test_secret_permissions (test_staging_foundation.StagingConfig.test_secret_permissions) ... ok
+test_secret_scope (test_staging_foundation.StagingConfig.test_secret_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.038s
+
+OK
+test_actions (test_rust_migration_layout.Layout.test_actions) ... ok
+test_ci_checks_real_backend (test_rust_migration_layout.Layout.test_ci_checks_real_backend) ... ok
+test_db_constraints (test_rust_migration_layout.Layout.test_db_constraints) ... ok
+test_dependencies_pinned (test_rust_migration_layout.Layout.test_dependencies_pinned) ... ok
+test_foundation_proxy_unchanged (test_rust_migration_layout.Layout.test_foundation_proxy_unchanged) ... ok
+test_no_private_keys (test_rust_migration_layout.Layout.test_no_private_keys) ... ok
+test_opt_in (test_rust_migration_layout.Layout.test_opt_in) ... ok
+test_query_lock (test_rust_migration_layout.Layout.test_query_lock) ... ok
+test_routes_match_reference (test_rust_migration_layout.Layout.test_routes_match_reference) ... ok
+test_tables (test_rust_migration_layout.Layout.test_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK

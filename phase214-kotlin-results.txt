@@ -1,0 +1,15 @@
+PASS Python command vector
+PASS Python identity vector
+PASS Python prekey vector
+PASS Python envelope vector
+PASS trusted bundle
+PASS reject unknown fingerprint
+PASS reject substituted curve
+PASS signed prekey
+PASS reject altered prekey proof
+PASS signed envelope
+PASS reject wrong recipient
+PASS reject tampered message ID
+PASS reject old transport by default
+PASS reject invalid wire values
+14 checks passed; no native Olm operations performed

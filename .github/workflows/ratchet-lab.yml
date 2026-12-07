@@ -1,0 +1,114 @@
+name: HIWAR verified debug build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      olm_local_test:
+        description: 'Enable localhost-only Olm two-device preview (synthetic data)'
+        type: boolean
+        default: false
+      internet_pilot_origin:
+        description: 'Private Tailscale HTTPS origin (empty unless running internet pilot)'
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  debug-build-and-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Consolidated UI source guards
+        run: |
+          python3 -m pip install PyYAML==6.0.2
+          python3 -m unittest discover -s tests -p test_ui_consolidation.py -v
+          python3 -m unittest discover -s tests -p test_internet_pilot.py -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install and select pinned Android NDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not configured}}"
+          ndk="$sdk/ndk/28.2.13676358"
+          sdkmanager --sdk_root="$sdk" --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'platform-tools'
+          test -f "$ndk/source.properties"
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*28\.2\.13676358[[:space:]]*$' "$ndk/source.properties"
+          test -d "$ndk/toolchains/llvm/prebuilt/linux-x86_64"
+          for variable in ANDROID_NDK_HOME ANDROID_NDK_ROOT ANDROID_NDK; do
+            printf '%s=%s\n' "$variable" "$ndk" >> "$GITHUB_ENV"
+          done
+          echo "Selected NDK: $ndk"
+      - run: |
+          rustup update stable
+          rustup override set stable
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --locked --version 4.1.2
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Validate build mode and origin
+        env:
+          HIWAR_REQUESTED_ORIGIN: ${{ inputs.internet_pilot_origin }}
+          HIWAR_LOCAL_TEST: ${{ inputs.olm_local_test && 'true' || 'false' }}
+        run: python3 scripts/pilot_origin.py --github-env
+      - run: bash ./scripts/build_debug_apk.sh
+      - name: Native Olm v2 through local HTTPS relay
+        run: |
+          python -m pip install -r backend/identity_api/requirements.txt
+          cargo build --locked --manifest-path security/ratchet_lab/Cargo.toml --bin hiwar_olm_reference
+          python scripts/test_olm_native_https.py security/ratchet_lab/target/debug/hiwar_olm_reference
+          python scripts/test_olm_recovery_https.py --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Pilot Rust/PostgreSQL and native Olm through isolated loopback upstream
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.internet_pilot_origin != '' }}
+        run: |
+          python infrastructure/internet-pilot/setup.py
+          docker compose -f infrastructure/internet-pilot/compose.yaml config --quiet
+          docker compose -f infrastructure/internet-pilot/compose.yaml up -d --build --wait --wait-timeout 180
+          python scripts/test_internet_pilot_stack.py --disposable-ci --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Cleanup pilot CI database (disposable runner only)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.internet_pilot_origin != '' }}
+        run: |
+          if [ -f infrastructure/internet-pilot/.env ]; then docker compose -f infrastructure/internet-pilot/compose.yaml down -v --remove-orphans; fi
+      - name: Enable KVM for emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test packaged APK on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: HIWAR_DISPOSABLE_DEVICE=1 bash ./scripts/test_debug_apk_device.sh emulator
+      - name: Upload emulator-tested debug APK (not release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.internet_pilot_origin != '' && github.event_name == 'workflow_dispatch' && 'HIWAR-0.3.1-internet-pilot-debug' || 'HIWAR-0.3.0-ui-alpha-emulator-tested-debug' }}
+          path: dist/hiwar-2.1.2/
+          if-no-files-found: error
+      - name: Diagnostics on failure (no APK)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hiwar-build-diagnostics
+          path: |
+            android/app/build/reports/lint-results-debug.*
+            android/core/build/test-results/test/*.xml
+            dist/hiwar-2.1.2/instrumentation-*.txt
+          if-no-files-found: ignore

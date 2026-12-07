@@ -1,0 +1,12 @@
+Tool availability:
+MISSING cargo
+MISSING rustc
+MISSING psql
+MISSING docker
+bash: line 66: cargo: command not found
+Rust compilation BLOCKED
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0curl: (6) Could not resolve host: static.rust-lang.org
+
+Download unavailable
