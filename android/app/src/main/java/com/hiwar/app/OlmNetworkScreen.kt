@@ -48,7 +48,9 @@ import kotlinx.coroutines.*
                 OutlinedTextField(username,{username=it.take(32);found=emptyList()},label={Text(tr("اسم المستخدم","Username"))},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(onClick={val name=username;busy=true;notice="";scope.launch {
                     try {found=withContext(Dispatchers.IO){OlmNetworkClient.open(BuildConfig.IDENTITY_ORIGIN,token,session,account,vault,pilotKey).lookup(name).map{it.device+"\n"+it.fingerprint()}};notice=tr("نتائج الدليل غير موثوقة حتى المقارنة المستقلة.","Directory results are untrusted until independently compared.")}
-                    catch(e:CancellationException){throw e}catch(_:Exception){notice=tr("تعذر البحث.","Lookup failed.")};finally{busy=false}
+                    catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { notice = tr("تعذر البحث.", "Lookup failed.") }
+                    finally { busy = false }
                 }},enabled=!busy&&username.matches(Regex("[a-z][a-z0-9_]{2,31}"))){Text(tr("بحث","Search"))}
                 found.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
                 OutlinedTextField(expected,{expected=it.trim().lowercase().take(64)},label={Text(tr("بصمة حصلت عليها من الطرف الآخر مباشرة","Fingerprint obtained directly from peer"))},enabled=!busy,modifier=Modifier.fillMaxWidth())
