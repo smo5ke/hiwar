@@ -22,8 +22,17 @@ if [[ "$mode" == hardware && ( "$ANDROID_SERIAL" == emulator-* || $("${adb[@]}" 
 classes=com.hiwar.app.AppLaunchDeviceTest,com.hiwar.app.SqlCipherDeviceTest,com.hiwar.app.RatchetNativeDeviceTest,com.hiwar.app.OlmEndpointDeviceTest
 expected=5
 if [[ "$mode" == hardware ]]; then classes+=,com.hiwar.app.DeviceSigningKeyTest; expected=6; fi
+# Independently check the packaged origin against the validated build input.
+# The build and device test must use the same ORG_GRADLE_PROJECT setting.
+if [[ ${GITHUB_ACTIONS:-false} == true && ! -v ORG_GRADLE_PROJECT_hiwarIdentityOrigin ]]; then
+    echo 'Missing validated build origin'; exit 2
+fi
+expected_origin=${ORG_GRADLE_PROJECT_hiwarIdentityOrigin:-offline}
+if [[ "$expected_origin" != offline && ! "$expected_origin" =~ ^https://[a-z0-9.-]+(:8443)?$ ]]; then
+    echo 'Invalid expected build origin'; exit 2
+fi
 log="$out/instrumentation-$mode.txt"
-"${adb[@]}" shell am instrument -w -r -e class "$classes" com.hiwar.app.dev.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$log"
+"${adb[@]}" shell am instrument -w -r -e class "$classes" -e hiwarExpectedOrigin "$expected_origin" com.hiwar.app.dev.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$log"
 # adb's exit code alone does not guarantee Android tests passed.
 grep -Eq "^OK \\($expected tests?\\)$" "$log"
 grep -Eq '^INSTRUMENTATION_CODE: -1$' "$log"
