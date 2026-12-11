@@ -20,12 +20,13 @@ class RatchetLayout(unittest.TestCase):
         self.assertNotIn('IdentityTransport',ui)
         self.assertNotIn('TextField',ui)
     def test_release_and_notifications_unchanged(self):
-        self.assertIn('it.enable = false',(ROOT/'android/app/build.gradle.kts').read_text())
+        self.assertIn('if (!privateReleaseEnabled) it.enable = false',(ROOT/'android/app/build.gradle.kts').read_text())
         self.assertNotIn('POST_NOTIFICATIONS',(ROOT/'android/app/src/main/AndroidManifest.xml').read_text())
     def test_no_fallback(self):
         text=(APP/'security/NativeRatchetLab.kt').read_text()
         self.assertIn('check(available)',text)
         self.assertNotIn('Hpke(',text)
-    def test_build_debug_only(self):
+    def test_build_variant_paths(self):
         self.assertIn('app/src/debug/jniLibs',(ROOT/'scripts/build_ratchet_android.sh').read_text())
+        self.assertIn('app/src/release/jniLibs',(ROOT/'scripts/build_ratchet_android.sh').read_text())
 if __name__=='__main__': unittest.main()

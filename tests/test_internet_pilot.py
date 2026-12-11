@@ -75,8 +75,8 @@ class PilotTests(unittest.TestCase):
             self.assertLess(wf.index(t),wf.index('Upload emulator-tested debug APK'))
         self.assertNotIn('continue-on-error',wf)
         self.assertNotIn('run: ${{ inputs.',wf)
-    def test_release_disabled(self):
-        g=(ROOT/'android/app/build.gradle.kts').read_text();self.assertIn('it.enable = false',g);self.assertIn('INTERNET_PILOT_ENABLED',g)
+    def test_release_disabled_by_default(self):
+        g=(ROOT/'android/app/build.gradle.kts').read_text();self.assertIn('if (!privateReleaseEnabled) it.enable = false',g);self.assertIn('INTERNET_PILOT_ENABLED',g)
         self.assertIn('tailnetOrigin.matches(identityOrigin)',g)
     def test_public_stack_unchanged(self):
         self.assertNotIn('/v1/',(ROOT/'infrastructure/staging/Caddyfile').read_text())

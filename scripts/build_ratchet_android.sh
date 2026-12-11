@@ -6,7 +6,12 @@ root=$PWD
 command -v cargo >/dev/null
 cargo ndk --version >/dev/null
 # Build in a staging directory; never mistake leftover binaries for a successful build.
-output="$root/android/app/src/debug/jniLibs"
+variant=${1:-debug}
+case "$variant" in
+  debug) output="$root/android/app/src/debug/jniLibs" ;;
+  release) output="$root/android/app/src/release/jniLibs" ;;
+  *) echo 'Usage: build_ratchet_android.sh [debug|release]' >&2; exit 2 ;;
+esac
 rm -rf -- "$output"
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT

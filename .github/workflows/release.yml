@@ -1,46 +1,151 @@
-name: Android Release Build
-
+name: HIWAR private Android Release
 on:
   workflow_dispatch:
-
+    inputs:
+      confirm_private_pilot:
+        description: 'I understand this is a private pilot, not a production-approved release'
+        type: boolean
+        required: true
+        default: false
+      internet_pilot_origin:
+        description: 'HTTPS pilot origin; blank uses HIWAR_IDENTITY_ORIGIN repository variable, otherwise offline'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
-
 jobs:
   android-release:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
+      - name: Confirm private pilot
+        env:
+          CONFIRM_PRIVATE: ${{ inputs.confirm_private_pilot }}
+        run: |
+          if [[ "$CONFIRM_PRIVATE" != true ]]; then
+            echo 'Explicit private-pilot confirmation required'; exit 1
+          fi
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Source security and build-policy guards
+        run: |
+          python -m pip install -r backend/identity_api/requirements.txt PyYAML==6.0.2
+          for test in test_apk_build_gate.py test_private_release.py test_ui_consolidation.py test_internet_pilot.py test_northflank_pilot.py test_render_aiven.py test_ratchet_layout.py test_phase11_layout.py test_phase214b_layout.py; do
+            python -m unittest discover -s tests -p "$test" -v
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-
+      - name: Install and select pinned Android NDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not configured}}"
+          ndk="$sdk/ndk/28.2.13676358"
+          sdkmanager --sdk_root="$sdk" --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'platform-tools'
+          test -f "$ndk/source.properties"
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*28\.2\.13676358[[:space:]]*$' "$ndk/source.properties"
+          test -d "$ndk/toolchains/llvm/prebuilt/linux-x86_64"
+          for variable in ANDROID_NDK_HOME ANDROID_NDK_ROOT ANDROID_NDK; do
+            printf '%s=%s\n' "$variable" "$ndk" >> "$GITHUB_ENV"
+          done
+          echo "Selected NDK: $ndk"
+      - run: |
+          rustup update stable
+          rustup override set stable
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --locked --version 4.1.2
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Build Release APK and AAB
-        run: gradle -p android assembleRelease bundleRelease
-
-      - name: Upload Release APK
+      - name: Validate build mode and origin
+        env:
+          HIWAR_REQUESTED_ORIGIN: ${{ inputs.internet_pilot_origin || vars.HIWAR_IDENTITY_ORIGIN }}
+          HIWAR_LOCAL_TEST: 'false'
+        run: python3 scripts/pilot_origin.py --github-env
+      - name: Build signed private APK and AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          HIWAR_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          HIWAR_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          HIWAR_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          : "${KEYSTORE_BASE64:?Configure KEYSTORE_BASE64 in GitHub Secrets}"
+          umask 077
+          export HIWAR_KEYSTORE_PATH="$(mktemp "$RUNNER_TEMP/hiwar-signing.XXXXXX")"
+          trap 'rm -f -- "$HIWAR_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$HIWAR_KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          bash scripts/build_release_apk.sh
+      - name: Native Olm v2 through local HTTPS relay
+        run: |
+          python -m pip install -r backend/identity_api/requirements.txt
+          cargo build --locked --manifest-path security/ratchet_lab/Cargo.toml --bin hiwar_olm_reference
+          python scripts/test_olm_native_https.py security/ratchet_lab/target/debug/hiwar_olm_reference
+          python scripts/test_olm_recovery_https.py --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Pilot Rust/PostgreSQL and native Olm through isolated loopback upstream
+        if: ${{ github.event_name == 'workflow_dispatch' && env.ORG_GRADLE_PROJECT_hiwarInternetPilot == 'true' }}
+        run: |
+          python infrastructure/internet-pilot/setup.py
+          docker compose -f infrastructure/internet-pilot/compose.yaml config --quiet
+          docker compose -f infrastructure/internet-pilot/compose.yaml up -d --build --wait --wait-timeout 180
+          python scripts/test_internet_pilot_stack.py --disposable-ci --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Cleanup pilot CI database (disposable runner only)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && env.ORG_GRADLE_PROJECT_hiwarInternetPilot == 'true' }}
+        run: |
+          if [ -f infrastructure/internet-pilot/.env ]; then docker compose -f infrastructure/internet-pilot/compose.yaml down -v --remove-orphans; fi
+      - name: Northflank-mode TLS database and invitation verification
+        if: ${{ github.event_name == 'workflow_dispatch' && endsWith(env.ORG_GRADLE_PROJECT_hiwarIdentityOrigin, '.code.run') }}
+        env:
+          DATABASE_URL: postgres://hiwar_nf:disposable_ci_only@localhost:5432/hiwar_nf?sslmode=disable
+        run: |
+          bash infrastructure/northflank/ci-postgres-tls.sh
+          cargo test --manifest-path backend/rust_server/Cargo.toml
+          cargo build --manifest-path backend/rust_server/Cargo.toml
+          python scripts/test_northflank_runtime.py --disposable-ci --rust backend/rust_server/target/debug/hiwar-foundation --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Render-mode TLS database and invitation verification
+        if: ${{ github.event_name == 'workflow_dispatch' && endsWith(env.ORG_GRADLE_PROJECT_hiwarIdentityOrigin, '.onrender.com') }}
+        run: |
+          bash infrastructure/render-aiven/ci-setup.sh
+          cargo test --manifest-path backend/rust_server/Cargo.toml
+          cargo build --manifest-path backend/rust_server/Cargo.toml
+          python scripts/test_northflank_runtime.py --disposable-ci --render --rust backend/rust_server/target/debug/hiwar-foundation --native security/ratchet_lab/target/debug/hiwar_olm_reference
+      - name: Enable KVM for emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test signed release APK on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: HIWAR_DISPOSABLE_DEVICE=1 bash ./scripts/test_release_apk_device.sh emulator
+      - name: Prepare distribution checksums (exclude signed instrumentation APK)
+        run: |
+          cd dist/hiwar-private-release
+          sha256sum HIWAR-private-release.apk HIWAR-private-release.aab ratchet-Cargo.lock > SHA256SUMS-distribution
+      - name: Publish verified private release artifacts (not production approval)
         uses: actions/upload-artifact@v4
         with:
-          name: android-release-apk
-          path: android/**/build/outputs/apk/**/*.apk
+          name: HIWAR-0.3.4-private-release
+          path: |
+            dist/hiwar-private-release/HIWAR-private-release.apk
+            dist/hiwar-private-release/HIWAR-private-release.aab
+            dist/hiwar-private-release/SHA256SUMS-distribution
+            dist/hiwar-private-release/ratchet-Cargo.lock
+            dist/hiwar-private-release/instrumentation-emulator.txt
           if-no-files-found: error
-
-      - name: Upload Release AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-release-aab
-          path: android/**/build/outputs/bundle/**/*.aab
-          if-no-files-found: error
+          retention-days: 7

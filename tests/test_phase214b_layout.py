@@ -18,7 +18,7 @@ class NetworkIntegrationLayout(unittest.TestCase):
         src=(APP/'security/OlmVaultStore.kt').read_text();self.assertIn('net.zetetic.database.sqlcipher',src);self.assertIn('PRIMARY KEY(owner,device,origin)',src);self.assertIn('beginTransaction()',src);self.assertIn('load(db)?.revision==old?.revision',src);self.assertIn('setTransactionSuccessful()',src)
         vault=(APP/'security/Vault.kt').read_text();self.assertIn('check(db===opened)',vault);self.assertIn('check(opened===generation)',vault)
     def test_opt_in_and_loopback_tls(self):
-        gradle=(ROOT/'android/app/build.gradle.kts').read_text();self.assertIn('orElse("false")',gradle);self.assertIn('https://localhost:8443',gradle);self.assertIn('it.enable = false',gradle)
+        gradle=(ROOT/'android/app/build.gradle.kts').read_text();self.assertIn('orElse("false")',gradle);self.assertIn('https://localhost:8443',gradle);self.assertIn('if (!privateReleaseEnabled) it.enable = false',gradle)
         config=ET.parse(ROOT/'android/app/src/debug/res/xml/network_security_config.xml').getroot()
         for c in config.findall('domain-config'):
             if c.find('trust-anchors') is not None:

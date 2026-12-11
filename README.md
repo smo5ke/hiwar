@@ -1,10 +1,11 @@
 # حوار | HIWAR — Android encrypted messenger
 
-0.3.3 Render + Aiven pilot — cloud deployment configuration; production gates remain pending.
+0.3.4 private Android Release pilot — signed opt-in build candidate; production gates remain pending.
 
 HIWAR (formerly CIPHER) is an independent Android-first messenger. Private communications are intended to use mandatory end-to-end encryption. No external notifications are allowed. This repository includes architecture, an executed Linux cryptographic laboratory, a local API reference, Android Compose preview source, SQLCipher/Keystore integration source and Rust foundation source. No APK or production-approved cryptographic system is included.
 
 ## Start here
+- [Arabic private Release build and signing guide](RELEASE-AR.md)
 - [Current Arabic Render + Aiven pilot guide](RENDER-AIVEN-AR.md)
 - [Render + Aiven technical report](docs/RENDER_AIVEN_REPORT.md)
 - [Arabic consolidated build and database guide](START-HERE-AR.md)
@@ -69,7 +70,7 @@ Device enrollment and revocation use one-use signed challenges; Android hardware
 Run `python -m unittest discover -s tests -p test_messaging_lab.py -v` and `python scripts/test_messaging_https.py`. Research only, opt-in local route; no production fallback, Android integration, or approved ratchet. See the phase report.
 
 ## Phase 2.1.2 — APK build gate (not executed on Android)
-See [build guide in Arabic](BUILD-APK-AR.md), [phase report](docs/PHASE_2_1_2_REPORT.md), and [network integration gate](docs/architecture/RATCHET_NETWORK_GATE.md). The unified CI job builds debug APKs, verifies native libraries/signatures and runs the exact APKs on an emulator before publishing any downloadable artifact. This workflow is supplied, not run. No APK is included. `./scripts/build_debug_apk.sh` is the local build/package entry point; use the dedicated disposable-device test script afterwards. Real messaging and release remain disabled.
+See [build guide in Arabic](BUILD-APK-AR.md), [phase report](docs/PHASE_2_1_2_REPORT.md), and [network integration gate](docs/architecture/RATCHET_NETWORK_GATE.md). The unified CI job builds debug APKs, verifies native libraries/signatures and runs the exact APKs on an emulator before publishing any downloadable artifact. This workflow is supplied, not run. No APK is included. `./scripts/build_debug_apk.sh` is the local build/package entry point; use the dedicated disposable-device test script afterwards. This historical debug gate does not enable production messaging. The separate 0.3.4 private Release workflow is opt-in; production approval remains pending.
 
 ## Phase 2.1.4B
 See [report](docs/PHASE_2_1_4B_REPORT.md) and [local two-device test guide (Arabic)](TEST-OLM-AR.md). Experimental, default-off; no production use.

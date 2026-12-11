@@ -32,7 +32,7 @@ class ConsolidatedUi(unittest.TestCase):
         self.assertEqual({x.get('{http://schemas.android.com/apk/res/android}name') for x in m.findall('uses-permission')},{'android.permission.INTERNET','android.permission.USE_BIOMETRIC'})
         self.assertFalse(m.findall('.//service'))
         gradle=(ROOT/'android/app/build.gradle.kts').read_text()
-        self.assertIn('it.enable = false',gradle)
+        self.assertIn('if (!privateReleaseEnabled) it.enable = false',gradle)
         self.assertIn('https://localhost:8443',gradle)
     def test_keyboard_policy(self):
         thread=MAIN.split('@Composable private fun Thread(')[1].split('@Composable private fun Bubble(')[0]

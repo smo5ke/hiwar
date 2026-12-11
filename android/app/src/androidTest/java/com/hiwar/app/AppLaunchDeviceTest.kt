@@ -15,7 +15,11 @@ class AppLaunchDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
-                assertTrue(BuildConfig.DEBUG)
+                val expectedMode = InstrumentationRegistry.getArguments().getString("hiwarExpectedBuildType") ?: "debug"
+                assertTrue(expectedMode in setOf("debug", "release"))
+                assertEquals(expectedMode, BuildConfig.BUILD_TYPE)
+                assertEquals(expectedMode == "debug", BuildConfig.DEBUG)
+                assertEquals(expectedMode == "debug", activity.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
                 val expectedArg = requireNotNull(InstrumentationRegistry.getArguments().getString("hiwarExpectedOrigin")) {
                     "Pass hiwarExpectedOrigin via the device test script"
                 }

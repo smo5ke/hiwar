@@ -15,9 +15,11 @@ class Phase11Layout(unittest.TestCase):
         debug=ET.parse(base/'debug/res/xml/network_security_config.xml').getroot()
         self.assertEqual(prod.find('base-config').attrib['cleartextTrafficPermitted'],'false')
         self.assertEqual(debug.find('base-config').attrib['cleartextTrafficPermitted'],'false')
-        self.assertEqual([x.text for x in debug.findall('.//domain')],['10.0.2.2'])
-    def test_release_disabled(self):
-        self.assertIn('it.enable = false',(ROOT/'android/app/build.gradle.kts').read_text())
+        self.assertEqual([x.text for c in debug.findall('domain-config') if c.get('cleartextTrafficPermitted') == 'true' for x in c.findall('domain')], ['10.0.2.2'])
+        self.assertEqual([x.text for c in debug.findall('domain-config') if c.get('cleartextTrafficPermitted') == 'false' for x in c.findall('domain')], ['localhost'])
+        self.assertFalse(prod.findall('.//domain-config'))
+    def test_release_disabled_by_default(self):
+        self.assertIn('if (!privateReleaseEnabled) it.enable = false',(ROOT/'android/app/build.gradle.kts').read_text())
     def test_no_message_transport(self):
         source='\n'.join(p.read_text() for p in (ROOT/'android').rglob('*.kt') if '/src/main/' in str(p))
         self.assertNotIn('/v1/messages',source)

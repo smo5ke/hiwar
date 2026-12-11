@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect the actual debug ZIP and ELF load-segment alignment. Not a security audit."""
+"""Inspect the actual APK/AAB ZIP and ELF load-segment alignment. Not a security audit."""
 import argparse
 import hashlib
 import struct
@@ -34,22 +34,24 @@ def verify_elf(data: bytes, machine: int) -> None:
         raise ValueError('ELF has no loadable segments')
 
 
-def verify(path: Path) -> list[str]:
+def verify(path: Path, bundle: bool = False) -> list[str]:
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         if len(set(names)) != len(names):
             raise ValueError('duplicate ZIP entries')
         if z.testzip() is not None:
             raise ValueError('ZIP CRC mismatch')
-        for required in ('AndroidManifest.xml', 'classes.dex'):
+        required_files = ('base/manifest/AndroidManifest.xml', 'base/dex/classes.dex') if bundle else ('AndroidManifest.xml', 'classes.dex')
+        for required in required_files:
             if required not in names or not z.getinfo(required).file_size:
                 raise ValueError(f'missing {required}')
-        native = [n for n in names if n.startswith('lib/') and n.endswith('.so')]
-        required = {f'lib/{abi}/{lib}' for abi in ABIS for lib in LIBS}
+        prefix = 'base/' if bundle else ''
+        native = [n for n in names if n.startswith(prefix + 'lib/') and n.endswith('.so')]
+        required = {f'{prefix}lib/{abi}/{lib}' for abi in ABIS for lib in LIBS}
         if missing := required - set(native):
             raise ValueError('missing native libraries: ' + ', '.join(sorted(missing)))
         for name in native:
-            parts = name.split('/')
+            parts = name.removeprefix(prefix).split('/')
             if len(parts) != 3 or parts[1] not in ABIS:
                 raise ValueError('unexpected native ABI/path: ' + name)
             if z.getinfo(name).file_size > 128 * 1024 * 1024:
@@ -61,9 +63,10 @@ def verify(path: Path) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('apk', type=Path)
+    p.add_argument('--bundle', action='store_true', help='Verify an Android App Bundle')
     args = p.parse_args()
     try:
-        for name in verify(args.apk): print('ELF PASS', name)
+        for name in verify(args.apk, args.bundle): print('ELF PASS', name)
         with args.apk.open('rb') as f: print('SHA256', hashlib.file_digest(f, 'sha256').hexdigest())
     except (OSError, ValueError, zipfile.BadZipFile) as exc:
         p.exit(1, f'APK verification failed: {exc}\n')

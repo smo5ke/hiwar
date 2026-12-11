@@ -15,6 +15,9 @@ local.properties
 __pycache__/
 *.pyc
 android/app/src/debug/jniLibs/
+android/app/src/release/jniLibs/
+*.base64
+*.b64
 /dist/
 
 # Staging credentials and operational output (never commit)

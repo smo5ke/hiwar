@@ -78,9 +78,9 @@ class BuildWiring(unittest.TestCase):
         self.assertNotIn('continue-on-error',text)
     def test_no_ungated_artifact_from_old_workflow(self):
         self.assertNotIn('upload-artifact',(ROOT/'.github/workflows/development.yml').read_text())
-    def test_build_disables_release_and_filters_abis(self):
+    def test_build_disables_default_release_and_filters_abis(self):
         text=(ROOT/'android/app/build.gradle.kts').read_text()
-        self.assertIn('it.enable = false',text);self.assertIn('abiFilters += setOf("arm64-v8a", "x86_64")',text)
+        self.assertIn('if (!privateReleaseEnabled) it.enable = false',text);self.assertIn('abiFilters += setOf("arm64-v8a", "x86_64")',text)
     def test_no_artifact_before_package_checks(self):
         text=(ROOT/'scripts/build_debug_apk.sh').read_text()
         for check in ('verify_apk.py','zipalign','apksigner','dump permissions'):
